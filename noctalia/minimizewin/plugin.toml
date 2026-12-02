@@ -1,0 +1,18 @@
+id = "devastbit/minimizewin"
+name = "Minimized Windows"
+version = "1.0.0"
+author = "DevastBit"
+description = "Restore minimized Hyprland windows from the Noctalia bar or launcher."
+license = "MIT"
+plugin_api = 24
+
+[[widget]]
+id = "minimized"
+name = "Minimized Windows"
+entry = "widget.luau"
+
+[[launcher_provider]]
+id = "restore"
+entry = "launcher.luau"
+prefix = "mw"
+glyph = "app-window"
