@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DEST="${HOME}/.local/bin/minimizewin"
-
-if ! command -v jq >/dev/null 2>&1; then
-    printf 'Missing dependency: jq\n' >&2
-    exit 1
-fi
-if ! command -v hyprctl >/dev/null 2>&1; then
-    printf 'Warning: hyprctl was not found. Install this helper from a Hyprland session.\n' >&2
-fi
-
-mkdir -p "$(dirname "$DEST")"
-install -m 0755 "$ROOT/src/minimizewin" "$DEST"
-printf 'Installed: %s\n' "$DEST"
-printf '\nAdd this bind to your Hyprland config to restore the latest minimized window:\n'
-printf 'bind = SUPER SHIFT, M, exec, %s restore\n' "$DEST"
-printf '\nLoad config/hyprbars.lua after the official hyprbars plugin is available.\n'
+ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+DEST="\${HOME}/.local/bin/minimizewin"
+case "\${1:-install}" in
+ install)
+  for dependency in jq hyprctl; do command -v "$dependency" >/dev/null 2>&1 || { printf 'Missing dependency: %s\n' "$dependency" >&2; exit 1; }; done
+  mkdir -p "$(dirname "$DEST")"
+  install -m 0755 "$ROOT/src/minimizewin" "$DEST"
+  printf 'Installed: %s\n' "$DEST"
+  printf 'bind = SUPER SHIFT, M, exec, %s restore\n' "$DEST"
+  printf 'bind = SUPER SHIFT CTRL, M, exec, %s restore-all\n' "$DEST"
+  ;;
+ uninstall)
+  rm -f "$DEST"
+  printf 'Removed: %s\nState files retained in %s\n' "$DEST" "\${XDG_STATE_HOME:-$HOME/.local/state}/minimizewin"
+  ;;
+ *) printf 'Usage: %s [install|uninstall]\n' "$0" >&2; exit 2 ;;
+esac
