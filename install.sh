@@ -100,7 +100,7 @@ install() {
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
-  printf "%s\\n" "yes" > "$INSTALL_STATE/plugin-enabled"
+  printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
     printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
