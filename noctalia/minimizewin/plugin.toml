@@ -2,10 +2,10 @@ id = "devastbit/minimizewin"
 name = "Minimized Windows"
 version = "1.0.3"
 author = "DevastBit"
-description = "Restore minimized Hyprland windows from the Noctalia bar or launcher."
+description = "Thumbnail switcher for minimized Hyprland windows."
 license = "MIT"
-plugin_api = 9
-dependencies = ["jq"]
+plugin_api = 13
+dependencies = ["jq", "grim"]
 
 [[widget]]
 id = "minimized"
@@ -17,3 +17,14 @@ entry = "launcher.luau"
 prefix = "mw"
 debounce_ms = 120
 glyph = "app-window"
+
+[[panel]]
+id = "switcher"
+entry = "panel.luau"
+width = 900
+height = 620
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["left", "right", "up", "down", "Return", "ctrl+Return", "r", "a", "ctrl+r"]
+dismiss_on_outside_click = true
