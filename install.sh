@@ -12,7 +12,6 @@ HYPR_MODULE_FILE="$HYPR_DIR/minimizewin.lua"
 HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
 NOCTALIA_DIR="$CONFIG_HOME/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
-PLUGIN_DIR="$DATA_HOME/noctalia/plugins/minimizewin"
 INSTALL_STATE="$STATE_HOME/minimizewin/installer"
 HELPER="$HOME/.local/bin/minimizewin"
 PLUGIN_SOURCE="minimizewin-local"
@@ -73,15 +72,25 @@ install() {
   need bash; need jq; need hyprctl; need python3
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
-  [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
-  [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
-  [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
+  if [[ -f "$INSTALL_STATE/status" ]]; then
+    [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
+  else
+    [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
+    [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
+    [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
+  fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
-  atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
-  atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
-  atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
-  install_hypr_import
+  if [[ ! -f "$INSTALL_STATE/status" ]]; then
+    atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
+    atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
+    atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+    install_hypr_import
+  else
+    atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
+    atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
+    atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+  fi
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   if command -v noctalia >/dev/null 2>&1; then
     noctalia msg config-reload >/dev/null 2>&1 || true
