@@ -19,7 +19,7 @@ PLUGIN_SOURCE="minimizewin-local"
 BEGIN_MARKER="-- >>> minimizeWin managed import >>>"
 END_MARKER="-- <<< minimizeWin managed import <<<"
 
-die() { printf 'minimizeWin: %s\\n' "$*" >&2; exit 1; }
+die() { printf 'minimizeWin: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"; }
 atomic_copy() { local src="$1" dst="$2"; mkdir -p "$(dirname "$dst")"; install -m "${3:-0644}" "$src" "$dst.tmp.$$"; mv -f "$dst.tmp.$$" "$dst"; }
 
@@ -41,7 +41,7 @@ if f'require("{module}")' in lines:
 block = [begin, f'require("{module}")', end]
 if lines and lines[-1].strip(): lines.append('')
 lines.extend(block)
-new = '\\n'.join(lines) + '\\n'
+new = '\n'.join(lines) + '\n'
 fd, tmp = tempfile.mkstemp(prefix=path.name+'.', dir=str(path.parent))
 with os.fdopen(fd, 'w') as f: f.write(new)
 os.chmod(tmp, path.stat().st_mode)
@@ -61,7 +61,7 @@ if lines.count(begin) != 1 or lines.count(end) != 1 or lines.index(begin) >= lin
 a, b = lines.index(begin), lines.index(end)
 del lines[a:b+1]
 while a < len(lines) and not lines[a].strip(): del lines[a]
-new = '\\n'.join(lines) + ('\\n' if lines else '')
+new = '\n'.join(lines) + ('\n' if lines else '')
 fd, tmp = tempfile.mkstemp(prefix=path.name+'.', dir=str(path.parent))
 with os.fdopen(fd, 'w') as f: f.write(new)
 os.chmod(tmp, path.stat().st_mode)
@@ -82,28 +82,28 @@ install() {
   atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
   atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
   install_hypr_import
-  printf '%s\\n' 'installed' > "$INSTALL_STATE/status"
+  printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   if command -v noctalia >/dev/null 2>&1; then
     noctalia msg config-reload >/dev/null 2>&1 || true
     if noctalia msg plugins source add "$PLUGIN_SOURCE" path "$ROOT/noctalia" >/dev/null 2>&1; then
-      printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-source-added"
+      printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-source-added"
       if noctalia msg plugins enable devastbit/minimizewin >/dev/null 2>&1; then
-        printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
+        printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
       else
-        printf '%s\\n' 'Noctalia plugin could not be enabled; native switcher and helper are installed.'
+        printf '%s\n' 'Noctalia plugin could not be enabled; native switcher and helper are installed.'
       fi
     else
-      printf '%s\\n' 'Noctalia plugin source was not added (it may already exist); native switcher and helper are installed.'
+      printf '%s\n' 'Noctalia plugin source was not added (it may already exist); native switcher and helper are installed.'
     fi
   else
-    printf '%s\\n' 'Noctalia CLI not found; Noctalia integration will activate after it is installed and configured.'
+    printf '%s\n' 'Noctalia CLI not found; Noctalia integration will activate after it is installed and configured.'
   fi
   if command -v hyprpm >/dev/null 2>&1; then
-    printf '%s\\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
+    printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
   else
-    printf '%s\\n' 'Hyprbars is optional; install a build matching your Hyprland version to enable titlebar buttons.'
+    printf '%s\n' 'Hyprbars is optional; install a build matching your Hyprland version to enable titlebar buttons.'
   fi
-  printf '\\n%s\\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
+  printf '\n%s\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
 }
 
 uninstall() {
@@ -118,16 +118,15 @@ uninstall() {
     noctalia msg config-reload >/dev/null 2>&1 || true
   fi
   remove_hypr_import
-  $rm -f -- "HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
-  rm -rf -- "$PLUGIN_DIR"
+  rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
   rm -rf -- "$INSTALL_STATE"
   rmdir --ignore-fail-on-non-empty "$(dirname "$INSTALL_STATE")" 2>/dev/null || true
-  printf '%s\\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
-  printf '%s\\n' 'Reload Hyprland with: hyprctl reload'
+  printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
+  printf '%s\n' 'Reload Hyprland with: hyprctl reload'
 }
 
 case "${1:-install}" in
   install) install ;;
   uninstall|remove) uninstall ;;
-  *) printf 'Usage: %s [install|uninstall]\\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s [install|uninstall]\n' "$0" >&2; exit 2 ;;
 esac
