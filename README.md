@@ -5,38 +5,38 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 ## Features
 - Titlebar close, maximize/restore and minimize buttons.
 - Double-click titlebar to toggle maximize/restore.
-- Minimize windows to hidden \`special:minimized\`.
+- Minimize windows to hidden `special:minimized`.
 - Track multiple windows and preserve original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
-- Noctalia launcher provider: type \`/mw\` and select a minimized window to restore it.
+- Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
 ## Requirements
-Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision, Bash, jq, GNU findutils, util-linux (\`flock\` recommended). Noctalia Shell v5+ is required only for its optional integration.
+Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision, Bash, jq, GNU findutils, util-linux (`flock` recommended). Noctalia Shell v5+ is required only for its optional integration.
 
 Hyprland plugins are ABI-sensitive. Install the plugin for your exact Hyprland build:
-\`\`\`bash
+```bash
 hyprpm update
 hyprpm add https://github.com/hyprwm/hyprland-plugins
 hyprpm enable hyprbars
-\`\`\`
+```
 
 ## Install
-\`\`\`bash
+```bash
 ./install.sh
-\`\`\`
-Installs \`~/.local/bin/minimizewin\`.
+```
+Installs `~/.local/bin/minimizewin`.
 
-Load \`config/hyprbars.lua\` after the Hyprland Lua API and hyprbars plugin are available. Maximize uses Hyprland's documented \`maximized\` mode, not exclusive fullscreen.
+Load `config/hyprbars.lua` after the Hyprland Lua API and hyprbars plugin are available. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
 ## Keybinds
-\`\`\`ini
+```ini
 bind = SUPER SHIFT, M, exec, $HOME/.local/bin/minimizewin restore
 bind = SUPER SHIFT CTRL, M, exec, $HOME/.local/bin/minimizewin restore-all
-\`\`\`
+```
 
 ## Commands
-\`\`\`bash
+```bash
 minimizewin minimize-active
 minimizewin minimize 0xWINDOW_ADDRESS
 minimizewin restore
@@ -44,27 +44,27 @@ minimizewin restore 0xWINDOW_ADDRESS
 minimizewin restore-all
 minimizewin list
 minimizewin list --json
-\`\`\`
+```
 
 ## Noctalia
-Add the repository's \`noctalia\` directory as a local source, then enable the plugin:
-\`\`\`bash
+Add the repository's `noctalia` directory as a local source, then enable the plugin:
+```bash
 noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
 noctalia msg plugins enable devastbit/minimizewin
-\`\`\`
-Add **Minimized Windows** to a Noctalia bar. Clicking restores the latest minimized window. In the launcher, type \`/mw\` and select a result to restore that specific window. Install the helper first; the plugin does not alter system configuration.
+```
+Add **Minimized Windows** to a Noctalia bar. Clicking restores the latest minimized window. In the launcher, type `/mw` and select a result to restore that specific window. Install the helper first; the plugin does not alter system configuration.
 
 ## Uninstall
-\`\`\`bash
+```bash
 ./install.sh uninstall
-\`\`\`
+```
 The helper is removed; state files are intentionally retained. Remove the plugin source separately if desired.
 
 ## Validation
 Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia launcher provides per-window restore, rather than a permanent icon taskbar.
 
 ## Layout
-- \`src/minimizewin\`: CLI and state management.
-- \`config/hyprbars.lua\`: titlebar controls.
-- \`noctalia/minimizewin\`: Noctalia widget and launcher provider.
-- \`install.sh\`: installer/uninstaller.
+- `src/minimizewin`: CLI and state management.
+- `config/hyprbars.lua`: titlebar controls.
+- `noctalia/minimizewin`: Noctalia widget and launcher provider.
+- `install.sh`: installer/uninstaller.
