@@ -8,9 +8,11 @@ cat >"$TMP/bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "$1" == "-j" && "$2" == "activewindow" ]]; then
-  printf '%s\n' '{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":"DP-1","floating":false,"at":[10,20],"size":[800,600]}'
+  printf '%s\n' '{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":0,"floating":false,"at":[10,20],"size":[800,600]}'
+elif [[ "$1" == "-j" && "$2" == "monitors" ]]; then
+  printf '%s\n' '[{"id":0,"name":"DP-1","x":0,"y":0}]'
 elif [[ "$1" == "-j" && "$2" == "clients" ]]; then
-  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":"DP-1","floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","monitor":"DP-1","floating":true,"at":[30,40],"size":[900,700]}]'
+  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":0,"floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","monitor":0,"floating":true,"at":[30,40],"size":[900,700]}]'
 elif [[ "$1" == "dispatch" ]]; then
   printf '%s\n' "$*" >>"$MOCK_HYPRCTL_LOG"
   printf 'ok\n'
@@ -25,6 +27,17 @@ export XDG_STATE_HOME="$TMP/state"
 export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
 export HOME="$TMP/home"
 export XDG_DATA_HOME="$TMP/data"
+export XDG_CONFIG_HOME="$TMP/config"
+mkdir -p "$HOME/.config/hypr"
+printf '%s\n' '-- test Hyprland config' > "$HOME/.config/hypr/hyprland.lua"
+cat > "$TMP/bin/noctalia" <<'MOCK'
+#!/usr/bin/env bash
+case "$*" in
+  "msg status"|"msg config-reload"|"msg plugins enable devastbit/minimizewin"|"msg plugins disable devastbit/minimizewin") exit 0 ;;
+  *) printf 'unexpected noctalia args: %s\n' "$*" >&2; exit 2 ;;
+esac
+MOCK
+chmod +x "$TMP/bin/noctalia"
 "$ROOT/src/minimizewin" minimize-active
 "$ROOT/src/minimizewin" minimize 0xbbb
 if "$ROOT/src/minimizewin" minimize "../../bad"; then
@@ -45,11 +58,17 @@ test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 
 "$ROOT/install.sh" install
 test -x "$HOME/.local/bin/minimizewin"
-"$ROOT/install.sh" install-noctalia
+test -f "$HOME/.config/hypr/minimizewin.lua"
+test -f "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
 test -f "$XDG_DATA_HOME/noctalia/plugins/minimizewin/plugin.toml"
-"$ROOT/install.sh" uninstall-noctalia
-test ! -e "$XDG_DATA_HOME/noctalia/plugins/minimizewin"
+grep -q "minimizeWin managed import" "$HOME/.config/hypr/hyprland.lua"
+"$ROOT/install.sh" install
 "$ROOT/install.sh" uninstall
 test ! -e "$HOME/.local/bin/minimizewin"
-
+test ! -e "$HOME/.config/hypr/minimizewin.lua"
+test ! -e "$HOME/.config/hypr/minimizewin-hyprbars.lua"
+test ! -e "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
+test ! -e "$XDG_DATA_HOME/noctalia/plugins/minimizewin"
+! grep -q "minimizeWin managed import" "$HOME/.config/hypr/hyprland.lua"
+grep -q -- "-- test Hyprland config" "$HOME/.config/hypr/hyprland.lua"
 printf 'minimizeWin helper and installer tests passed.\n'
