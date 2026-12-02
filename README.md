@@ -10,7 +10,7 @@ Desktop-style window controls and a thumbnail switcher for **Hyprland + hyprbars
 - Restore latest, a selected window, or all minimized windows.
 - Thumbnail switcher panel with mouse hover/click and keyboard navigation.
 - JSON state output and stale-record cleanup.
-- Noctalia taskbar widget with one clickable title chip per minimized window.
+- Noctalia bar widget that opens the thumbnail switcher and shows the minimized-window count.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
 ## Requirements
@@ -35,7 +35,7 @@ The explicit commit above is the official `hyprland-plugins` manifest pin for yo
 
 ## Install
 
-Clone the repository and run the installer once. It configures the helper, Hyprland Lua bindings, Noctalia window-switcher presentation, and the Noctalia plugin drop-in as one managed installation:
+Clone the repository and run the installer once. It configures the helper, Hyprland Lua bindings, and the Noctalia thumbnail-switcher plugin as one managed installation:
 
 ~~~bash
 git clone https://github.com/DevastBit/minimizeWin.git
@@ -43,14 +43,14 @@ cd minimizeWin
 ./install.sh install
 ~~~
 
-The installer requires Bash, Python 3, jq, a running Noctalia session, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. It creates dedicated files rather than replacing the user's main configuration:
+The installer requires Bash, Python 3, jq, grim, a running Noctalia session, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. It creates dedicated files rather than replacing the user's main configuration:
 
 - `~/.config/hypr/minimizewin.lua` — managed keybindings.
 - `~/.config/hypr/minimizewin-hyprbars.lua` — optional titlebar preset; it activates when a compatible Hyprbars plugin is loaded.
-- `~/.local/share/noctalia/plugins/minimizewin/` — the local Noctalia widget and launcher provider.
+- `~/.local/share/noctalia/plugins/minimizewin/` — the local Noctalia widget, thumbnail panel, and launcher provider.
 - A clearly marked import block in `hyprland.lua` — removed by the uninstaller.
 
-Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars.
+Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars. Install `grim` on Arch Linux with `sudo pacman -S grim` if it is not already present.
 
 After installation, reload Hyprland:
 
