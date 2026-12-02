@@ -4,7 +4,7 @@ Adds a Noctalia bar widget and launcher provider for the minimizeWin Hyprland he
 
 ## Requirements
 
-- Noctalia Shell v5+ (plugin API 24).
+- Noctalia Shell v5+ (plugin API 9 or newer).
 - Hyprland and the official hyprbars plugin.
 - Installed helper at `~/.local/bin/minimizewin`.
 
@@ -27,4 +27,4 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 - Open the Noctalia launcher and type `/mw`.
 - Select a result to restore that exact window to its original workspace.
 
-The plugin only calls the helper; it does not change Hyprland configuration or install executables. Install/update the helper with the repository's `./install.sh`.
+The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration or install executables. Install/update the helper with the repository's `./install.sh`.
