@@ -10,6 +10,8 @@ case "${1:-install}" in
   printf 'Installed: %s\n' "$DEST"
   printf 'bind = SUPER SHIFT, M, exec, %s restore\n' "$DEST"
   printf 'bind = SUPER SHIFT CTRL, M, exec, %s restore-all\n' "$DEST"
+  printf 'Dark titlebar preset: %s/config/hyprbars.lua\n' "$ROOT"
+  printf 'Light titlebar preset: %s/config/hyprbars-light.lua\n' "$ROOT"
   ;;
  uninstall)
   rm -f "$DEST"
