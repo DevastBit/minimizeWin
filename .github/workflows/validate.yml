@@ -1,0 +1,35 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Bash syntax
+        run: |
+          bash -n install.sh
+          bash -n src/minimizewin
+      - name: Check shell style
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: .
+          severity: warning
+      - name: Validate Noctalia manifest
+        run: |
+          python - <<'PY'
+          import pathlib, tomllib
+          manifest = tomllib.loads(pathlib.Path("noctalia/minimizewin/plugin.toml").read_text())
+          assert manifest["id"] == "devastbit/minimizewin"
+          assert manifest["plugin_api"] >= 24
+          assert len(manifest.get("widget", [])) == 1
+          assert len(manifest.get("launcher_provider", [])) == 1
+          for path in ("noctalia/minimizewin/widget.luau", "noctalia/minimizewin/launcher.luau"):
+              assert pathlib.Path(path).is_file()
+          print("Noctalia plugin manifest and entry files are present.")
+          PY
