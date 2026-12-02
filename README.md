@@ -9,6 +9,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Track multiple windows and preserve original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
+- Noctalia taskbar widget with one clickable title chip per minimized window.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
 ## Requirements
@@ -61,7 +62,7 @@ Add **Minimized Windows** to a Noctalia bar. Each minimized window appears as it
 The helper is removed; state files are intentionally retained. Remove the plugin source separately if desired.
 
 ## Validation
-Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia launcher provides per-window restore, rather than a permanent icon taskbar.
+Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia bar widget is a compact per-window taskbar; the launcher is an additional way to find and restore windows.
 
 ## Layout
 - `src/minimizewin`: CLI and state management.
