@@ -1,40 +1,132 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DEST="${HOME}/.local/bin/minimizewin"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-PLUGIN_DEST="$DATA_HOME/noctalia/plugins/minimizewin"
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+HYPR_DIR="$CONFIG_HOME/hypr"
+HYPR_MAIN="$HYPR_DIR/hyprland.lua"
+HYPR_MODULE="$HYPR_DIR/minimizewin.lua"
+HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
+NOCTALIA_DIR="$CONFIG_HOME/noctalia"
+NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
+PLUGIN_DIR="$DATA_HOME/noctalia/plugins/minimizewin"
+INSTALL_STATE="$STATE_HOME/minimizewin/installer"
+HELPER="$HOME/.local/bin/minimizewin"
+PLUGIN_SOURCE="minimizewin-local"
+BEGIN_MARKER="-- >>> minimizeWin managed import >>>"
+END_MARKER="-- <<< minimizeWin managed import <<<"
+
+die() { printf 'minimizeWin: %s\\n' "$*" >&2; exit 1; }
+need() { command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"; }
+atomic_copy() { local src="$1" dst="$2"; mkdir -p "$(dirname "$dst")"; install -m "${3:-0644}" "$src" "$dst.tmp.$$"; mv -f "$dst.tmp.$$" "$dst"; }
+
+install_hypr_import() {
+  [[ -f "$HYPR_MAIN" ]] || die "Hyprland Lua config not found: $HYPR_MAIN"
+  python3 - "$HYPR_MAIN" "$HYPR_MODULE" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
+import os, pathlib, sys, tempfile
+main, module, begin, end = sys.argv[1:]
+path = pathlib.Path(main)
+text = path.read_text()
+lines = text.splitlines()
+if begin in lines or end in lines:
+    if lines.count(begin) != 1 or lines.count(end) != 1 or lines.index(begin) >= lines.index(end):
+        raise SystemExit('Malformed existing minimizeWin import markers; refusing to edit Hyprland config.')
+    a, b = lines.index(begin), lines.index(end)
+    del lines[a:b+1]
+if f'require("{module}")' in lines:
+    raise SystemExit('An unmanaged minimizeWin require already exists; refusing to duplicate it.')
+block = [begin, f'require("{module}")', end]
+if lines and lines[-1].strip(): lines.append('')
+lines.extend(block)
+new = '\\n'.join(lines) + '\\n'
+fd, tmp = tempfile.mkstemp(prefix=path.name+'.', dir=str(path.parent))
+with os.fdopen(fd, 'w') as f: f.write(new)
+os.chmod(tmp, path.stat().st_mode)
+os.replace(tmp, path)
+PY
+}
+
+remove_hypr_import() {
+  [[ -f "$HYPR_MAIN" ]] || return 0
+  python3 - "$HYPR_MAIN" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
+import os, pathlib, sys, tempfile
+path = pathlib.Path(sys.argv[1]); begin, end = sys.argv[2:]
+lines = path.read_text().splitlines()
+if begin not in lines and end not in lines: raise SystemExit(0)
+if lines.count(begin) != 1 or lines.count(end) != 1 or lines.index(begin) >= lines.index(end):
+    raise SystemExit('Malformed minimizeWin markers; left Hyprland config untouched.')
+a, b = lines.index(begin), lines.index(end)
+del lines[a:b+1]
+while a < len(lines) and not lines[a].strip(): del lines[a]
+new = '\\n'.join(lines) + ('\\n' if lines else '')
+fd, tmp = tempfile.mkstemp(prefix=path.name+'.', dir=str(path.parent))
+with os.fdopen(fd, 'w') as f: f.write(new)
+os.chmod(tmp, path.stat().st_mode)
+os.replace(tmp, path)
+PY
+}
+
+install() {
+  need bash; need jq; need hyprctl; need python3
+  [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
+  [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
+  [[ ! -e "$HYPR_MODULE" ]] || die "$HYPR_MODULE already exists; move it aside before installing."
+  [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
+  [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
+  mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
+  atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
+  atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE" 0644
+  atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
+  atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+  install_hypr_import
+  printf '%s\\n' 'installed' > "$INSTALL_STATE/status"
+  if command -v noctalia >/dev/null 2>&1; then
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    if noctalia msg plugins source add "$PLUGIN_SOURCE" path "$ROOT/noctalia" >/dev/null 2>&1; then
+      printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-source-added"
+      if noctalia msg plugins enable devastbit/minimizewin >/dev/null 2>&1; then
+        printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
+      else
+        printf '%s\\n' 'Noctalia plugin could not be enabled; native switcher and helper are installed.'
+      fi
+    else
+      printf '%s\\n' 'Noctalia plugin source was not added (it may already exist); native switcher and helper are installed.'
+    fi
+  else
+    printf '%s\\n' 'Noctalia CLI not found; Noctalia integration will activate after it is installed and configured.'
+  fi
+  if command -v hyprpm >/dev/null 2>&1; then
+    printf '%s\\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
+  else
+    printf '%s\\n' 'Hyprbars is optional; install a build matching your Hyprland version to enable titlebar buttons.'
+  fi
+  printf '\\n%s\\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
+}
+
+uninstall() {
+  if [[ -x "$HELPER" ]]; then
+    if "$HELPER" list --json 2>/dev/null | jq -e 'length > 0' >/dev/null; then
+      "$HELPER" restore-all || die 'Could not restore every minimized window; aborting uninstall to avoid stranding windows.'
+    fi
+  fi
+  if command -v noctalia >/dev/null 2>&1; then
+    [[ ! -f "$INSTALL_STATE/plugin-enabled" ]] || noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
+    [[ ! -f "$INSTALL_STATE/plugin-source-added" ]] || noctalia msg plugins source remove "$PLUGIN_SOURCE" >/dev/null 2>&1 || true
+    noctalia msg config-reload >/dev/null 2>&1 || true
+  fi
+  remove_hypr_import
+  rm -f -- "$HYPR_MODULE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+  rm -rf -- "$PLUGIN_DIR"
+  rm -rf -- "$INSTALL_STATE"
+  rmdir --ignore-fail-on-non-empty "$(dirname "$INSTALL_STATE")" 2>/dev/null || true
+  printf '%s\\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
+  printf '%s\\n' 'Reload Hyprland with: hyprctl reload'
+}
 
 case "${1:-install}" in
- install)
-  for dependency in jq hyprctl; do command -v "$dependency" >/dev/null 2>&1 || { printf 'Missing dependency: %s\n' "$dependency" >&2; exit 1; }; done
-  mkdir -p "$(dirname "$DEST")"
-  install -m 0755 "$ROOT/src/minimizewin" "$DEST"
-  printf 'Installed helper: %s\n' "$DEST"
-  printf 'Lua keybind helper path: %s\n' "$DEST"
-  printf 'Add hl.dsp.exec_cmd(...) keybindings from README.md at the end of hyprland.lua.\n'
-  printf 'Dark titlebar preset: %s/config/hyprbars.lua\n' "$ROOT"
-  printf 'Light titlebar preset: %s/config/hyprbars-light.lua\n' "$ROOT"
-  printf 'Optional Noctalia install: %s install-noctalia\n' "$0"
-  ;;
- install-noctalia)
-  [[ -x "$DEST" ]] || { printf 'Install the helper first with: %s install\n' "$0" >&2; exit 1; }
-  mkdir -p "$PLUGIN_DEST"
-  cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DEST/"
-  printf 'Installed Noctalia plugin: %s\n' "$PLUGIN_DEST"
-  printf 'Enable it with: noctalia msg plugins enable devastbit/minimizewin\n'
-  ;;
- uninstall-noctalia)
-  rm -rf -- "$PLUGIN_DEST"
-  printf 'Removed Noctalia plugin: %s\n' "$PLUGIN_DEST"
-  ;;
- uninstall)
-  rm -f "$DEST"
-  printf 'Removed helper: %s\nState files retained in %s\n' "$DEST" "${XDG_STATE_HOME:-$HOME/.local/state}/minimizewin"
-  printf 'Remove the Noctalia plugin separately with: %s uninstall-noctalia\n' "$0"
-  ;;
- *)
-  printf 'Usage: %s [install|install-noctalia|uninstall-noctalia|uninstall]\n' "$0" >&2
-  exit 2
-  ;;
+  install) install ;;
+  uninstall|remove) uninstall ;;
+  *) printf 'Usage: %s [install|uninstall]\\n' "$0" >&2; exit 2 ;;
 esac
