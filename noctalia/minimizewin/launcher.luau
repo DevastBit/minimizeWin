@@ -8,7 +8,7 @@ end
 function onQuery(query)
     latestQuery = query
     launcher.setResults(query, { { id = "__loading", title = "Searching minimized windows…", glyph = "loader" } })
-    noctalia.runAsync({ helper, "list", "--json" }, function(result)
+    local started = noctalia.runAsync({ helper, "list", "--json" }, function(result)
         if latestQuery ~= query then return end
         if result.exitCode ~= 0 then
             launcher.setResults(query, { { id = "__error", title = "minimizewin helper unavailable", subtitle = result.stderr or "Install the helper first", glyph = "alert-circle" } })
@@ -33,6 +33,9 @@ function onQuery(query)
         end
         launcher.setResults(query, results)
     end)
+    if not started then
+        launcher.setResults(query, { { id = "__error", title = "Could not start minimizewin helper", glyph = "alert-circle" } })
+    end
 end
 function onActivate(id)
     if id == "__loading" or id == "__error" or id == "__empty" then return end
