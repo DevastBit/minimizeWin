@@ -23,6 +23,8 @@ chmod +x "$TMP/bin/hyprctl"
 export PATH="$TMP/bin:$PATH"
 export XDG_STATE_HOME="$TMP/state"
 export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
+export HOME="$TMP/home"
+export XDG_DATA_HOME="$TMP/data"
 "$ROOT/src/minimizewin" minimize-active
 "$ROOT/src/minimizewin" minimize 0xbbb
 if "$ROOT/src/minimizewin" minimize "../../bad"; then
@@ -40,4 +42,14 @@ grep -q 'movetoworkspacesilent special:minimized,address:0xaaa' "$MOCK_HYPRCTL_L
 grep -q 'movetoworkspace 3,address:0xaaa' "$MOCK_HYPRCTL_LOG"
 grep -q 'movetoworkspace 4,address:0xbbb' "$MOCK_HYPRCTL_LOG"
 test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
-printf 'minimizeWin helper tests passed.\n'
+
+"$ROOT/install.sh" install
+test -x "$HOME/.local/bin/minimizewin"
+"$ROOT/install.sh" install-noctalia
+test -f "$XDG_DATA_HOME/noctalia/plugins/minimizewin/plugin.toml"
+"$ROOT/install.sh" uninstall-noctalia
+test ! -e "$XDG_DATA_HOME/noctalia/plugins/minimizewin"
+"$ROOT/install.sh" uninstall
+test ! -e "$HOME/.local/bin/minimizewin"
+
+printf 'minimizeWin helper and installer tests passed.\n'
