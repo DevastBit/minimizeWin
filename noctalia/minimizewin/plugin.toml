@@ -1,11 +1,11 @@
 id = "devastbit/minimizewin"
 name = "Minimized Windows"
-version = "1.1.0"
+version = "1.2.0"
 author = "DevastBit"
 description = "Thumbnail switcher for minimized Hyprland windows."
 license = "MIT"
 plugin_api = 13
-dependencies = ["jq", "grim"]
+dependencies = ["jq"]
 
 [[widget]]
 id = "minimized"
