@@ -50,6 +50,8 @@ render = function()
         local title = tostring(entry.title or entry.class or "Window")
         local app = tostring(entry.class or "Application")
         if address:match("^0x[%x]+$") then
+            local cardAddress = address
+            local cardIndex = index
             local children = {}
             local thumbnail = tostring(entry.thumbnail or "")
             if thumbnail ~= "" then
@@ -87,7 +89,7 @@ render = function()
                 maxLines = 1,
             }))
             table.insert(row, ui.column({
-                key = address,
+                key = cardAddress,
                 width = 276,
                 padding = 8,
                 gap = 6,
@@ -95,10 +97,10 @@ render = function()
                 border = index == selected and "primary" or "outline",
                 borderWidth = index == selected and 2 or 1,
                 radius = 12,
-                onClick = function() restore(address) end,
+                onClick = function() restore(cardAddress) end,
                 onHover = function(state)
-                    if state == "true" and selected ~= index then
-                        selected = index
+                    if state == "true" and selected ~= cardIndex then
+                        selected = cardIndex
                         render()
                     end
                 end,
