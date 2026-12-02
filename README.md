@@ -58,24 +58,23 @@ Keep the repository at that path, or update the `require()` path if you move it.
 Add these bindings to `~/.config/hypr/hyprland.lua`:
 
 ```lua
-hl.bind("SUPER + SHIFT + M", function()
-    hl.exec_cmd("~/.local/bin/minimizewin restore")
-end)
+local minimizeWin = (os.getenv("HOME") or "") .. "/.local/bin/minimizewin"
 
-hl.bind("SUPER + SHIFT + CTRL + M", function()
-    hl.exec_cmd("~/.local/bin/minimizewin restore-all")
-end)
+-- Remove older versions of these bindings before registering replacements.
+hl.unbind("SUPER + SHIFT + M")
+hl.unbind("SUPER + SHIFT + CTRL + M")
+hl.unbind("ALT + TAB")
+
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(minimizeWin .. " restore"))
+hl.bind("SUPER + SHIFT + CTRL + M", hl.dsp.exec_cmd(minimizeWin .. " restore-all"))
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
 ```
 
 ## Alt+Tab workspace picker
 
 Use the Noctalia `/mw` provider so the list includes normal windows and MinimizeWin windows saved from the active workspace. Windows saved from other workspaces are excluded. Selecting a minimized window restores its saved workspace and original floating geometry.
 
-Replace any previous Alt+Tab binding with this direct dispatcher binding in `~/.config/hypr/hyprland.lua` (do not wrap `hl.dsp.exec_cmd` in a Lua callback):
-
-```lua
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
-```
+The binding above is installed in the Keybinds block. The `hl.unbind()` calls remove older definitions first, which is important when another config layer (such as a desktop preset) already registered the same shortcut.
 
 This opens the workspace-filtered picker; choose a result and press Enter. The Noctalia native workspace-only switcher cannot include windows parked by this helper in the separate `special:minimized` workspace.
 
