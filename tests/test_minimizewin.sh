@@ -30,8 +30,8 @@ export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
 export HOME="$TMP/home"
 export XDG_DATA_HOME="$TMP/data"
 export XDG_CONFIG_HOME="$TMP/config"
-mkdir -p "$HOME/.config/hypr"
-printf '%s\n' '-- test Hyprland config' > "$HOME/.config/hypr/hyprland.lua"
+mkdir -p "$XDG_CONFIG_HOME/hypr"
+printf '%s\n' '-- test Hyprland config' > "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 cat > "$TMP/bin/noctalia" <<'MOCK'
 #!/usr/bin/env bash
 case "$*" in
@@ -67,17 +67,17 @@ test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 
 "$ROOT/install.sh" install
 test -x "$HOME/.local/bin/minimizewin"
-test -f "$HOME/.config/hypr/minimizewin.lua"
+test -f "$XDG_CONFIG_HOME/hypr/minimizewin.lua"
 test -f "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
 test -f "$XDG_DATA_HOME/noctalia/plugins/minimizewin/plugin.toml"
-grep -q "minimizeWin managed import" "$HOME/.config/hypr/hyprland.lua"
+grep -q "minimizeWin managed import" "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 "$ROOT/install.sh" install
 "$ROOT/install.sh" uninstall
 test ! -e "$HOME/.local/bin/minimizewin"
-test ! -e "$HOME/.config/hypr/minimizewin.lua"
-test ! -e "$HOME/.config/hypr/minimizewin-hyprbars.lua"
+test ! -e "$XDG_CONFIG_HOME/hypr/minimizewin.lua"
+test ! -e "$XDG_CONFIG_HOME/hypr/minimizewin-hyprbars.lua"
 test ! -e "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
 test ! -e "$XDG_DATA_HOME/noctalia/plugins/minimizewin"
-! grep -q "minimizeWin managed import" "$HOME/.config/hypr/hyprland.lua"
-grep -q -- "-- test Hyprland config" "$HOME/.config/hypr/hyprland.lua"
+! grep -q "minimizeWin managed import" "$XDG_CONFIG_HOME/hypr/hyprland.lua"
+grep -q -- "-- test Hyprland config" "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 printf 'minimizeWin helper and installer tests passed.\n'
