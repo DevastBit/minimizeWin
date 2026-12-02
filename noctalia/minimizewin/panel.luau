@@ -114,7 +114,7 @@ render = function()
     local content
     if #entries == 0 then
         content = ui.column({
-            fill = true,
+            flexGrow = 1,
             align = "center",
             justify = "center",
             gap = 10,
