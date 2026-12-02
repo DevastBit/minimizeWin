@@ -70,6 +70,8 @@ fi
 test -f "$XDG_STATE_HOME/minimizewin/thumbnails/aaa.png"
 "$ROOT/src/minimizewin" restore 0xaaa
 "$ROOT/src/minimizewin" restore-all
+test ! -e "$XDG_STATE_HOME/minimizewin/thumbnails/aaa.png"
+test ! -e "$XDG_STATE_HOME/minimizewin/thumbnails/bbb.png"
 grep -q 'workspace = "special:minimized"' "$MOCK_HYPRCTL_LOG"
 grep -q 'workspace = "3"' "$MOCK_HYPRCTL_LOG"
 grep -q 'workspace = "-1337"' "$MOCK_HYPRCTL_LOG"
