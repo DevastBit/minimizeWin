@@ -1,6 +1,6 @@
 id = "devastbit/minimizewin"
 name = "Minimized Windows"
-version = "1.2.0"
+version = "1.2.1"
 author = "DevastBit"
 description = "Thumbnail switcher for minimized Hyprland windows."
 license = "MIT"
