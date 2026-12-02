@@ -148,7 +148,7 @@ trap rollback_on_exit EXIT
 
 install() {
   local existing=0 legacy_settings=0 saved
-  need bash; need jq; need hyprctl; need python; need noctalia; need grim
+  need bash; need jq; need hyprctl; need python; need noctalia
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
