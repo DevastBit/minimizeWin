@@ -14,7 +14,7 @@ Desktop-style window controls and a thumbnail switcher for **Hyprland + hyprbars
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
 ## Requirements
-Hyprland 0.57.x, Bash, jq, GNU findutils, util-linux (`flock` recommended), and `grim` for window thumbnails. Noctalia Shell v5.0.0-beta.5 or newer is required for the panel keyboard controls (plugin API 13). Hyprbars is optional and must be built for the exact running Hyprland revision.
+Hyprland 0.57.x, Bash, jq, GNU findutils, util-linux (`flock` recommended), and optional `grim` for pixel-accurate window thumbnails. Noctalia Shell v5.0.0-beta.5 or newer is required for the panel keyboard controls (plugin API 13). Hyprbars is optional and must be built for the exact running Hyprland revision.
 
 Hyprland plugins are ABI-sensitive. For Hyprland 0.57.x, use the matching official plugin release instead of building the moving `main` branch:
 
@@ -43,14 +43,14 @@ cd minimizeWin
 ./install.sh install
 ~~~
 
-The installer requires Bash, Python 3, jq, grim, a running Noctalia session, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. It creates dedicated files rather than replacing the user's main configuration:
+The installer requires Bash, Python 3, jq, a running Noctalia session, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. It creates dedicated files rather than replacing the user's main configuration:
 
 - `~/.config/hypr/minimizewin.lua` — managed keybindings.
 - `~/.config/hypr/minimizewin-hyprbars.lua` — optional titlebar preset; it activates when a compatible Hyprbars plugin is loaded.
 - `~/.local/share/noctalia/plugins/minimizewin/` — the local Noctalia widget, thumbnail panel, and launcher provider.
 - A clearly marked import block in `hyprland.lua` — removed by the uninstaller.
 
-Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars. Install `grim` on Arch Linux with `sudo pacman -S grim` if it is not already present.
+Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars. `grim` is optional: install it on Arch Linux with `sudo pacman -S grim` only if you want image thumbnails; without it, the switcher uses application-icon placeholders and all minimize/restore functions still work.
 
 After installation, reload Hyprland:
 
@@ -93,7 +93,7 @@ minimizewin list --json
 
 ## Noctalia integration
 
-The installer deploys and enables the local Noctalia plugin automatically. Add **Minimized Windows** from the bar's Add-widget picker. Clicking its icon opens the thumbnail switcher panel. The panel shows a snapshot captured immediately before each window is moved into `special:minimized`; it does not try to screenshot an already-hidden surface. Existing minimized records created before the thumbnail feature may show an application placeholder until restored and minimized again. In the launcher, type `/mw` to find minimized windows on the active workspace and restore one.
+The installer deploys and enables the local Noctalia plugin automatically. Add **Minimized Windows** from the bar's Add-widget picker. Clicking its icon opens the thumbnail switcher panel. When optional `grim` is available, the panel shows a snapshot captured directly from the window toplevel immediately before it is moved into `special:minimized`. It uses Hyprland’s `stableId` with `grim -T`, backed by the Wayland foreign-toplevel image-capture protocol; this captures the actual window even when another window overlaps it, instead of cropping screen coordinates. `grim` is not an installer or plugin dependency: without it (or when the compositor does not expose a stable toplevel ID), the panel shows the application-icon placeholder and all other features continue to work. Existing minimized records created before the thumbnail feature may show an application placeholder until restored and minimized again. In the launcher, type `/mw` to find minimized windows on the active workspace and restore one.
 
 The panel supports mouse hover to select and click to restore. Keyboard controls: arrow keys move selection, `Enter` restores the selected window, `A` or `Ctrl+Enter` restores all, `Ctrl+R` refreshes, and `Esc` closes. The footer buttons provide the same actions. `Alt+Tab` remains Noctalia's built-in switcher for regular windows; this project no longer changes its settings or patches Noctalia core. No Noctalia rebuild is required.
 
@@ -102,7 +102,7 @@ The panel supports mouse hover to select and click to restore. Keyboard controls
 Run `./install.sh uninstall` from the cloned repository. The installer restores any saved legacy Noctalia switcher settings, restores windows still minimized by minimizeWin, disables the plugin only if it was not enabled before installation, and removes only files and the marked Hyprland import managed by this project. User-owned configuration and unrelated state are preserved.
 
 ## Validation
-Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible Hyprbars binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. `grim` captures a window before it is hidden. The thumbnail is a static snapshot, not a live video stream. The Noctalia bar widget, keyboard panel and `/mw` launcher are independent ways to find and restore windows; the built-in Alt+Tab switcher is left untouched.
+Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible Hyprbars binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. When installed, `grim -T` captures the toplevel before it is hidden. The thumbnail is a static snapshot, not a live video stream. `grim` remains optional; no Noctalia core patch or rebuild is used. The Noctalia bar widget, keyboard panel and `/mw` launcher are independent ways to find and restore windows; the built-in Alt+Tab switcher is left untouched.
 
 ## Layout
 - `src/minimizewin`: CLI and state management.
