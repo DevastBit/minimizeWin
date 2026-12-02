@@ -10,10 +10,10 @@ panel = (root / "noctalia/minimizewin/panel.luau").read_text()
 
 assert manifest["id"] == "devastbit/minimizewin"
 assert manifest["name"] == "Minimized Windows"
-assert manifest["version"] == "1.1.0"
+assert manifest["version"] == "1.2.0"
 assert manifest["plugin_api"] == 13
 assert "jq" in manifest["dependencies"]
-assert "grim" in manifest["dependencies"]
+assert "grim" not in manifest["dependencies"]
 assert manifest["widget"][0]["entry"] == "widget.luau"
 assert manifest["launcher_provider"][0]["entry"] == "launcher.luau"
 assert manifest["panel"][0]["id"] == "switcher"
