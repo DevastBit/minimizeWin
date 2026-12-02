@@ -14,6 +14,7 @@ assert "jq" in manifest["dependencies"]
 assert manifest["widget"][0]["entry"] == "widget.luau"
 assert manifest["launcher_provider"][0]["entry"] == "launcher.luau"
 assert manifest["launcher_provider"][0]["prefix"] == "mw"
+assert manifest["launcher_provider"][0]["debounce_ms"] == 120
 
 for source in (widget, launcher):
     assert "noctalia.runAsync({" not in source, "runAsync must receive a shell command string"
