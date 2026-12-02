@@ -13,6 +13,8 @@ elif [[ "$1" == "-j" && "$2" == "monitors" ]]; then
   printf '%s\n' '[{"id":0,"name":"DP-1","x":0,"y":0}]'
 elif [[ "$1" == "-j" && "$2" == "clients" ]]; then
   printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":0,"floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","monitor":0,"floating":true,"at":[30,40],"size":[900,700]}]'
+elif [[ "$1" == "reload" ]]; then
+  printf '%s\n' 'ok'
 elif [[ "$1" == "dispatch" ]]; then
   printf '%s\n' "$*" >>"$MOCK_HYPRCTL_LOG"
   printf 'ok\n'
@@ -33,8 +35,15 @@ printf '%s\n' '-- test Hyprland config' > "$HOME/.config/hypr/hyprland.lua"
 cat > "$TMP/bin/noctalia" <<'MOCK'
 #!/usr/bin/env bash
 case "$*" in
-  "msg status"|"msg config-reload"|"msg plugins enable devastbit/minimizewin"|"msg plugins disable devastbit/minimizewin") exit 0 ;;
-  *) printf 'unexpected noctalia args: %s\n' "$*" >&2; exit 2 ;;
+  "msg status"|"msg config-reload"|"msg config-set "*|"msg plugins enable devastbit/minimizewin"|"msg plugins disable devastbit/minimizewin") exit 0 ;;
+  "msg config-get shell.window_switcher.style") printf 'carousel\\n' ;;
+  "msg config-get shell.window_switcher.mru") printf 'false\\n' ;;
+  "msg config-get shell.window_switcher.show_caption") printf 'true\\n' ;;
+  "msg config-get shell.window_switcher.show_count") printf 'true\\n' ;;
+  "msg config-get shell.window_switcher.show_app_icon") printf 'true\\n' ;;
+  "msg config-get shell.window_switcher.show_all_outputs") printf 'true\\n' ;;
+  "msg config-get shell.window_switcher.current_workspace_only") printf 'false\\n' ;;
+  *) printf 'unexpected noctalia args: %s\\n' "$*" >&2; exit 2 ;;
 esac
 MOCK
 chmod +x "$TMP/bin/noctalia"
