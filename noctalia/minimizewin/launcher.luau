@@ -1,6 +1,17 @@
 local helper = noctalia.expandPath("~/.local/bin/minimizewin")
 local latestQuery = ""
 
+local function matchesQuery(entry, query)
+    if query == nil or query == "" then return true end
+    local needle = string.lower(query)
+    local haystack = string.lower(table.concat({
+        tostring(entry.title or ""),
+        tostring(entry.class or ""),
+        tostring(entry.workspace_name or ""),
+    }, " "))
+    return string.find(haystack, needle, 1, true) ~= nil
+end
+
 local function shellQuote(value)
     return "'" .. string.gsub(value, "'", "'\\''") .. "'"
 end
@@ -30,7 +41,7 @@ function onQuery(query)
         local results = {}
         for _, entry in ipairs(entries) do
             local address = tostring(entry.address or "")
-            if address:match("^0x[%x]+$") then
+            if address:match("^0x[%x]+$") and matchesQuery(entry, query) then
                 table.insert(results, {
                     id = address,
                     title = displayName(entry),
