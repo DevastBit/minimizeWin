@@ -15,6 +15,12 @@ jobs:
         run: |
           bash -n install.sh
           bash -n src/minimizewin
+          bash -n tests/test_minimizewin.sh
+      - name: Run helper tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+          bash tests/test_minimizewin.sh
       - name: Check shell style
         uses: ludeeus/action-shellcheck@master
         with:
