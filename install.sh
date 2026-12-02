@@ -167,7 +167,7 @@ trap rollback_on_exit EXIT
 
 install() {
   local existing=0
-  need bash; need jq; need hyprctl; need python; need noctalia
+  need bash; need jq; need hyprctl; need python; need noctalia; need grim
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
@@ -180,18 +180,16 @@ install() {
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   if (( existing == 0 )); then backup_managed_paths; fi
-  save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
   atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
   atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
-  atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+  rm -f -- "$NOCTALIA_CONFIG"
   rm -rf -- "$PLUGIN_DIR"
   mkdir -p "$PLUGIN_DIR"
   cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
   install_hypr_import
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
-  apply_noctalia_settings
   if noctalia msg config-get plugins.enabled | jq -e 'index("devastbit/minimizewin") != null' >/dev/null 2>&1; then
     printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-was-enabled"
   fi
@@ -206,7 +204,7 @@ install() {
     printf '%s\n' 'Titlebar buttons need Hyprbars. On Arch Linux install its manager with: sudo pacman -S hyprpm'
     printf '%s\n' 'Then follow the version-pinned Hyprbars commands in README.md.'
   fi
-  printf '\n%s\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
+  printf '\n%s\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: native Noctalia switcher (unchanged)' 'Super+Alt+M: minimized-window thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
 }
 
 uninstall() {
