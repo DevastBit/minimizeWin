@@ -9,7 +9,6 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Track multiple windows across numbered and named workspaces, preserving original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
-- Native Noctalia Alt+Tab switcher with real window snapshots, MRU ordering and current-workspace scope.
 - Noctalia taskbar widget with one clickable title chip per minimized window.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
@@ -63,7 +62,7 @@ hyprctl reload
 
 | Shortcut | Action |
 | --- | --- |
-| `Alt + Tab` | Open the real-thumbnail switcher; tap Tab to cycle and release Alt to activate. |
+| `Alt + Tab` | Open Noctalia's standard window switcher for regular windows. Minimized windows are listed separately by the MinimizeWin widget and `/mw` launcher. |
 | `Alt + Shift + Tab` | Cycle backward. |
 | `Super + M` | Minimize the active window. |
 | `Super + Shift + M` | Restore the most recently minimized window. |
@@ -95,24 +94,14 @@ minimizewin list --json
 
 The installer deploys and enables the local Noctalia plugin automatically. Add **Minimized Windows** from the bar's Add-widget picker. Each minimized window gets its own restore button. In the launcher, type `/mw` to find minimized windows on the active workspace and restore one.
 
-Alt+Tab uses Noctalia's native thumbnail switcher, configured for compact previews, MRU ordering and current-workspace scope. Releasing Alt activates the selected window; Shift+Alt+Tab cycles backward. To include MinimizeWin windows in this native switcher without exposing windows from other regular workspaces, the Noctalia core needs a small source patch. Apply it to a Noctalia source checkout with `bash scripts/patch-noctalia-switcher.sh /path/to/noctalia`, then rebuild and install Noctalia from that checkout. The patch adds only the dedicated `special:minimized` workspace to the active-workspace filter. Without the patched Noctalia build, use the bar widget or `/mw` launcher provider to restore minimized windows.
+Alt+Tab remains Noctalia's built-in switcher and is not modified by this project. Hyprland special-workspace windows are not part of that switcher's normal candidate list. Use the MinimizeWin bar widget or type `/mw` in the Noctalia launcher to list and restore minimized windows. These integrations run as ordinary Noctalia plugins and do not require rebuilding or patching Noctalia.
 
 ## Uninstall
 
 Run `./install.sh uninstall` from the cloned repository. The installer restores the saved Noctalia switcher settings, restores any windows still minimized by minimizeWin, disables the plugin only if it was not enabled before installation, and removes only files and the marked Hyprland import managed by this project. User-owned configuration and unrelated state are preserved.
 
-## Native Alt+Tab support for minimized windows
-
-Noctalia plugins cannot add entries to the native C++ window switcher's candidate list. This repository therefore ships a minimal, auditable Noctalia source patch:
-
-~~~bash
-bash scripts/patch-noctalia-switcher.sh /path/to/noctalia-source
-~~~
-
-Rebuild and install Noctalia from that patched source tree, then restart Noctalia. The change keeps the dedicated `special:minimized` assignment in the switcher while retaining the active-workspace filter for all other windows. It does not turn off `current_workspace_only` and does not include windows from other normal workspaces. The normal minimize/restore helper continues to use `special:minimized` as its parking workspace.
-
 ## Validation
-Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia bar widget is a compact per-window taskbar; the launcher is an additional way to find and restore windows.
+Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia bar widget and `/mw` launcher are independent ways to find and restore windows; the built-in Alt+Tab switcher is left untouched.
 
 ## Layout
 - `src/minimizewin`: CLI and state management.
