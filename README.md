@@ -56,17 +56,16 @@ Keep the repository at that path, or update the `require()` path if you move it.
 
 ## Keybinds
 
-Use Noctalia's **native window switcher** for the real-thumbnail Alt+Tab experience. It captures actual window previews when the compositor exposes the image-capture protocol; it falls back to an application icon only when a preview cannot be captured. Set the switcher style to compact for the Windows-like horizontal row and enable MRU ordering:
+Use Noctalia's **native window switcher** for the real-thumbnail Alt+Tab experience. It captures actual window previews when the compositor exposes the image-capture protocol; it falls back to an application icon only when a preview cannot be captured. Apply the Windows-like horizontal row and current-workspace scope with these commands (Noctalia saves them in its settings.toml automatically):
 
-~~~toml
-[shell.window_switcher]
-style = "compact"
-mru = true
-show_caption = true
-show_count = true
-show_app_icon = true
-show_all_outputs = false
-current_workspace_only = true
+~~~bash
+noctalia msg config-set shell.window_switcher.style "'compact'"
+noctalia msg config-set shell.window_switcher.mru true
+noctalia msg config-set shell.window_switcher.show_caption true
+noctalia msg config-set shell.window_switcher.show_count true
+noctalia msg config-set shell.window_switcher.show_app_icon true
+noctalia msg config-set shell.window_switcher.show_all_outputs false
+noctalia msg config-set shell.window_switcher.current_workspace_only true
 ~~~
 
 Add these bindings at the **very end** of ~/.config/hypr/hyprland.lua, after all other config includes and keybind definitions:
