@@ -9,7 +9,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Track multiple windows across numbered and named workspaces, preserving original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
-- Workspace-scoped Alt+Tab picker for normal and minimized windows.
+- Workspace-scoped Alt+Tab picker for normal and minimized windows, including restore to saved floating geometry.
 - Noctalia taskbar widget with one clickable title chip per minimized window.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
@@ -67,19 +67,17 @@ hl.bind("SUPER + SHIFT + CTRL + M", function()
 end)
 ```
 
-## Alt+Tab workspace switcher
+## Alt+Tab workspace picker
 
-The Noctalia `/mw` provider lists normal and minimized windows from the **current workspace only**. Minimized windows from other workspaces are excluded. Selecting a normal window focuses it; selecting a minimized one restores it to its saved workspace and focuses it.
+Use the Noctalia `/mw` provider so the list includes normal windows and MinimizeWin windows saved from the active workspace. Windows saved from other workspaces are excluded. Selecting a minimized window restores its saved workspace and original floating geometry.
 
-Add this binding to `~/.config/hypr/hyprland.lua`:
+Replace any previous Alt+Tab binding with this direct dispatcher binding in `~/.config/hypr/hyprland.lua` (do not wrap `hl.dsp.exec_cmd` in a Lua callback):
 
 ```lua
-hl.bind("ALT + TAB", function()
-    hl.exec_cmd("noctalia msg panel-toggle launcher /mw")
-end)
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
 ```
 
-This is a picker-based Alt+Tab using Noctalia's existing launcher; it does not require installing another launcher package.
+This opens the workspace-filtered picker; choose a result and press Enter. The Noctalia native workspace-only switcher cannot include windows parked by this helper in the separate `special:minimized` workspace.
 
 ## Commands
 ```bash
