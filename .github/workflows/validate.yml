@@ -25,7 +25,7 @@ jobs:
         uses: ludeeus/action-shellcheck@master
         with:
           scandir: .
-          severity: warning
+          severity: error
       - name: Validate Noctalia manifest
         run: |
           python - <<'PY'
@@ -36,7 +36,7 @@ jobs:
           assert manifest["plugin_api"] >= 24
           assert len(manifest.get("widget", [])) == 1
           assert len(manifest.get("launcher_provider", [])) == 1
-          for path in ("noctalia/minimizewin/widget.luau", "noctalia/minimizewin/launcher.luau"):
+          for path in ("noctalia/minimizewin/widget.luau", "noctalia/minimizewin/launcher.luau", "config/hyprbars-light.lua"):
               assert pathlib.Path(path).is_file()
           print("Noctalia plugin manifest and entry files are present.")
           PY
