@@ -9,6 +9,7 @@ launcher = (root / "noctalia/minimizewin/launcher.luau").read_text()
 
 assert manifest["id"] == "devastbit/minimizewin"
 assert manifest["name"] == "Minimized Windows"
+assert manifest["version"] == "1.0.3"
 assert manifest["plugin_api"] == 9
 assert "jq" in manifest["dependencies"]
 assert manifest["widget"][0]["entry"] == "widget.luau"
