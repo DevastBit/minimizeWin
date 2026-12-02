@@ -29,7 +29,7 @@ The explicit commit above is the official `hyprland-plugins` manifest pin for yo
 
 ## Install
 
-Clone the repository and run the installer once. It configures the helper, Hyprland Lua bindings, Noctalia window-switcher presentation, and the optional Noctalia plugin source as one managed installation:
+Clone the repository and run the installer once. It configures the helper, Hyprland Lua bindings, Noctalia window-switcher presentation, and the Noctalia plugin drop-in as one managed installation:
 
 ~~~bash
 git clone https://github.com/DevastBit/minimizeWin.git
@@ -37,11 +37,12 @@ cd minimizeWin
 ./install.sh install
 ~~~
 
-The installer requires Bash, Python 3, jq, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. Noctalia is required for the thumbnail switcher and its CLI integration. It creates dedicated files rather than replacing the user's main configuration:
+The installer requires Bash, Python 3, jq, a running Noctalia session, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. It creates dedicated files rather than replacing the user's main configuration:
 
 - `~/.config/hypr/minimizewin.lua` — managed keybindings.
 - `~/.config/hypr/minimizewin-hyprbars.lua` — optional titlebar preset; it activates when a compatible Hyprbars plugin is loaded.
 - `~/.config/noctalia/minimizewin.toml` — compact thumbnail switcher preferences.
+- `~/.local/share/noctalia/plugins/minimizewin/` — the local Noctalia widget and launcher provider.
 - A clearly marked import block in `hyprland.lua` — removed by the uninstaller.
 
 Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars.
@@ -70,9 +71,9 @@ Run the same installer from the cloned repository:
 ./install.sh uninstall
 ~~~
 
-The uninstaller disables and unregisters the local Noctalia plugin source only if this installation registered it, removes the managed Noctalia and Hyprland files, removes only its marked import block from `hyprland.lua`, and removes the installed helper. It first attempts to restore any windows still parked by MinimizeWin; if restoration fails, uninstall stops rather than leaving windows stranded. User-owned settings and unrelated lines in the main configuration are preserved.
+The uninstaller disables the Noctalia plugin, removes its local plugin directory and the managed Noctalia and Hyprland files, removes only its marked import block from `hyprland.lua`, and removes the installed helper. It first attempts to restore any windows still parked by MinimizeWin; if restoration fails, uninstall stops rather than leaving windows stranded. User-owned settings and unrelated lines in the main configuration are preserved.
 
-Installation is idempotent. If a managed destination file already exists, the installer stops instead of overwriting it.
+Re-running the installer updates files only when its installation marker exists. If a destination file exists without that marker, the installer stops instead of overwriting a user-owned file.
 ## Commands
 ```bash
 minimizewin minimize-active
