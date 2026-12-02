@@ -28,69 +28,51 @@ hyprpm reload
 The explicit commit above is the official `hyprland-plugins` manifest pin for your Hyprland 0.57.2 commit (`11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`). It uses the compatible scalar-rounding API; the moving upstream `main` branch currently contains a different rounding API and fails against these headers. This pin was verified against the official manifest and the build failure reported in [hyprland-plugins issue #724](https://github.com/hyprwm/hyprland-plugins/issues/724).
 
 ## Install
-```bash
-./install.sh
-./install.sh install-noctalia
-noctalia msg plugins enable devastbit/minimizewin
-```
-The first command installs `~/.local/bin/minimizewin`. The second installs the Noctalia plugin under `$XDG_DATA_HOME/noctalia/plugins/minimizewin` (default: `~/.local/share/noctalia/plugins/minimizewin`); the third enables it. Then add **Minimized Windows** from Noctalia's Add Widget picker.
 
-After installing and enabling hyprbars, load exactly one preset from your `~/.config/hypr/hyprland.lua` using Lua `require()` (Hyprland 0.55+ uses Lua configuration):
-
-```lua
--- Choose ONE preset; use the absolute path to your cloned repository.
-require("/absolute/path/to/minimizeWin/config/hyprbars")
--- Or instead:
--- require("/absolute/path/to/minimizeWin/config/hyprbars-light")
-```
-
-The presets safely do nothing while Hyprbars is not loaded. When Hyprbars initializes it reloads the Hyprland config, at which point the preset applies its settings and registers the buttons. To load enabled plugins automatically on each Hyprland start, add this once to `hyprland.lua`:
-
-```lua
-hl.on("hyprland.start", function()
-    hl.exec_cmd("hyprpm reload")
-end)
-```
-
-Keep the repository at that path, or update the `require()` path if you move it. Both presets provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
-
-## Keybinds
-
-Use Noctalia's **native window switcher** for the real-thumbnail Alt+Tab experience. It captures actual window previews when the compositor exposes the image-capture protocol; it falls back to an application icon only when a preview cannot be captured. Apply the Windows-like horizontal row and current-workspace scope with these commands (Noctalia saves them in its settings.toml automatically):
+Clone the repository and run the installer once. It configures the helper, Hyprland Lua bindings, Noctalia window-switcher presentation, and the optional Noctalia plugin source as one managed installation:
 
 ~~~bash
-noctalia msg config-set shell.window_switcher.style "'compact'"
-noctalia msg config-set shell.window_switcher.mru true
-noctalia msg config-set shell.window_switcher.show_caption true
-noctalia msg config-set shell.window_switcher.show_count true
-noctalia msg config-set shell.window_switcher.show_app_icon true
-noctalia msg config-set shell.window_switcher.show_all_outputs false
-noctalia msg config-set shell.window_switcher.current_workspace_only true
+git clone https://github.com/DevastBit/minimizeWin.git
+cd minimizeWin
+./install.sh install
 ~~~
 
-Add these bindings at the **very end** of ~/.config/hypr/hyprland.lua, after all other config includes and keybind definitions:
+The installer requires Bash, Python 3, jq, Hyprland 0.57.x, and an existing `~/.config/hypr/hyprland.lua`. Noctalia is required for the thumbnail switcher and its CLI integration. It creates dedicated files rather than replacing the user's main configuration:
 
-~~~lua
-local minimizeWin = (os.getenv("HOME") or "") .. "/.local/bin/minimizewin"
+- `~/.config/hypr/minimizewin.lua` — managed keybindings.
+- `~/.config/hypr/minimizewin-hyprbars.lua` — optional titlebar preset; it activates when a compatible Hyprbars plugin is loaded.
+- `~/.config/noctalia/minimizewin.toml` — compact thumbnail switcher preferences.
+- A clearly marked import block in `hyprland.lua` — removed by the uninstaller.
 
-hl.unbind("ALT + TAB")
-hl.unbind("ALT + SHIFT + TAB")
-hl.unbind("SUPER + SHIFT + M")
-hl.unbind("SUPER + SHIFT + CTRL + M")
+Hyprbars is optional because Hyprland plugins are ABI-sensitive. Install a Hyprbars build matching the exact running Hyprland revision to get titlebar minimize/maximize/close buttons. The keyboard minimize/restore bindings work without Hyprbars.
 
--- Hold Alt and press Tab to cycle; release Alt to activate the selected window.
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
-hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+After installation, reload Hyprland:
 
--- Restore the most recently minimized window / restore every minimized window.
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(minimizeWin .. " restore"))
-hl.bind("SUPER + SHIFT + CTRL + M", hl.dsp.exec_cmd(minimizeWin .. " restore-all"))
+~~~bash
+hyprctl reload
 ~~~
 
-The native switcher owns keyboard focus while it is open: Tab / Shift+Tab cycles previews, releasing Alt confirms, Enter confirms, and Escape cancels. The current_workspace_only setting keeps the list scoped to the current workspace on the monitor where the switcher opens.
+### Keybindings
 
-**Important limitation:** MinimizeWin currently parks minimized windows in special:minimized. Noctalia's native workspace-only switcher does not list those parked windows. Use SUPER + SHIFT + CTRL + M to restore all of them, or SUPER + SHIFT + M to restore the most recently minimized one. The Minimized Windows bar widget and /mw launcher provider remain available for restoring a specific parked window.
+| Shortcut | Action |
+| --- | --- |
+| `Alt + Tab` | Open the real-thumbnail switcher; tap Tab to cycle and release Alt to activate. |
+| `Alt + Shift + Tab` | Cycle backward. |
+| `Super + M` | Minimize the active window. |
+| `Super + Shift + M` | Restore the most recently minimized window. |
+| `Super + Shift + Ctrl + M` | Restore all minimized windows. |
 
+### Uninstall
+
+Run the same installer from the cloned repository:
+
+~~~bash
+./install.sh uninstall
+~~~
+
+The uninstaller disables and unregisters the local Noctalia plugin source only if this installation registered it, removes the managed Noctalia and Hyprland files, removes only its marked import block from `hyprland.lua`, and removes the installed helper. It first attempts to restore any windows still parked by MinimizeWin; if restoration fails, uninstall stops rather than leaving windows stranded. User-owned settings and unrelated lines in the main configuration are preserved.
+
+Installation is idempotent. If a managed destination file already exists, the installer stops instead of overwriting it.
 ## Commands
 ```bash
 minimizewin minimize-active
