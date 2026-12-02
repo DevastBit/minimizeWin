@@ -24,6 +24,14 @@ else
 fi
 MOCK
 chmod +x "$TMP/bin/hyprctl"
+cat >"$TMP/bin/grim" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+output="${@: -1}"
+mkdir -p "$(dirname "$output")"
+printf 'mock-thumbnail' >"$output"
+MOCK
+chmod +x "$TMP/bin/grim"
 export PATH="$TMP/bin:$PATH"
 export XDG_STATE_HOME="$TMP/state"
 export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
@@ -58,7 +66,8 @@ if "$ROOT/src/minimizewin" restore "not-an-address"; then
   printf 'Invalid address was accepted by restore.\n' >&2
   exit 1
 fi
-"$ROOT/src/minimizewin" list --json | jq -e 'length == 2 and any(.[]; .address == "0xaaa" and .workspace_id == 3 and .title == "Editor") and any(.[]; .address == "0xbbb" and .workspace_id == -1337 and .workspace_name == "name:dev")' >/dev/null
+"$ROOT/src/minimizewin" list --json | jq -e 'length == 2 and any(.[]; .address == "0xaaa" and .workspace_id == 3 and .title == "Editor" and (.thumbnail | endswith("/aaa.png"))) and any(.[]; .address == "0xbbb" and .workspace_id == -1337 and .workspace_name == "name:dev")' >/dev/null
+test -f "$XDG_STATE_HOME/minimizewin/thumbnails/aaa.png"
 "$ROOT/src/minimizewin" restore 0xaaa
 "$ROOT/src/minimizewin" restore-all
 grep -q 'workspace = "special:minimized"' "$MOCK_HYPRCTL_LOG"
@@ -69,8 +78,8 @@ test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 "${ROOT}/install.sh" install
 test -x "$HOME/.local/bin/minimizewin"
 test -f "$XDG_CONFIG_HOME/hypr/minimizewin.lua"
-test -f "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
 test -f "$XDG_DATA_HOME/noctalia/plugins/minimizewin/plugin.toml"
+test -f "$XDG_DATA_HOME/noctalia/plugins/minimizewin/panel.luau"
 grep -q "minimizeWin managed import" "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 "$ROOT/install.sh" install
 "$ROOT/install.sh" uninstall
