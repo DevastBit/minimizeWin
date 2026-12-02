@@ -46,8 +46,8 @@ restore_one() {
     file="$(state_path "$address")"
     [[ -f "$file" ]] || { printf 'No saved state for %s.\n' "$address" >&2; return 1; }
     workspace="$(jq -r '.workspace_id // empty' "$file")"
-    if [[ ! "$workspace" =~ ^-?[1-9][0-9]*$ ]]; then rm -f "$file"; printf 'Invalid saved workspace; cleared stale state.\n' >&2; return 1; fi
-    if ! client_exists "$address"; then rm -f "$file"; printf 'Window %s no longer exists; cleared stale state.\n' "$address" >&2; return 1; fi
+    if [[ ! "$workspace" =~ ^-?[1-9][0-9]*$ ]]; then local stale_thumb; stale_thumb="$(jq -r '.thumbnail // empty' "$file")"; rm -f "$file"; [[ -z "$stale_thumb" ]] || rm -f -- "$stale_thumb"; printf 'Invalid saved workspace; cleared stale state.\n' >&2; return 1; fi
+    if ! client_exists "$address"; then local stale_thumb; stale_thumb="$(jq -r '.thumbnail // empty' "$file")"; rm -f "$file"; [[ -z "$stale_thumb" ]] || rm -f -- "$stale_thumb"; printf 'Window %s no longer exists; cleared stale state.\n' "$address" >&2; return 1; fi
     if ! hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", window = \"address:$address\", follow = true })"; then
         printf 'Hyprland refused to restore the window to workspace %s.\n' "$workspace" >&2
         return 1
@@ -82,7 +82,10 @@ restore_one() {
             printf 'Saved geometry is invalid; restored window without geometry adjustment.\n' >&2
         fi
     fi
+    local thumbnail
+    thumbnail="$(jq -r '.thumbnail // empty' "$file")"
     rm -f "$file"
+    [[ -z "$thumbnail" ]] || rm -f -- "$thumbnail"
     printf 'Restored: %s (workspace %s)\n' "$address" "$workspace"
 }
 restore_latest() {
@@ -114,7 +117,7 @@ list_minimized() {
       clients="$(hyprctl -j clients)"
       for file in "${files[@]}"; do
         address="$(jq -r '.address // empty' "$file")"
-        if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then entries="$(jq --slurpfile item "$file" '. + $item' <<<"$entries")"; else rm -f "$file"; fi
+        if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then entries="$(jq --slurpfile item "$file" '. + $item' <<<"$entries")"; else local stale_thumb; stale_thumb="$(jq -r '.thumbnail // empty' "$file")"; rm -f "$file"; [[ -z "$stale_thumb" ]] || rm -f -- "$stale_thumb"; fi
       done
       jq -c 'sort_by(.minimized_at) | reverse' <<<"$entries"; return 0
     fi
@@ -122,7 +125,7 @@ list_minimized() {
     clients="$(hyprctl -j clients)"
     for file in "${files[@]}"; do
       address="$(jq -r '.address // empty' "$file")"
-      if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then jq -r '"\(.address) | \(.class) | \(.title) | workspace \(.workspace_name)"' "$file"; else rm -f "$file"; fi
+      if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then jq -r '"\(.address) | \(.class) | \(.title) | workspace \(.workspace_name)"' "$file"; else local stale_thumb; stale_thumb="$(jq -r '.thumbnail // empty' "$file")"; rm -f "$file"; [[ -z "$stale_thumb" ]] || rm -f -- "$stale_thumb"; fi
     done
 }
 switcher_list() {
