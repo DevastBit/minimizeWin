@@ -59,9 +59,10 @@ Add **Minimized Windows** to a Noctalia bar. Each minimized window appears as it
 
 ## Uninstall
 ```bash
+./install.sh uninstall-noctalia
 ./install.sh uninstall
 ```
-The helper is removed; state files are intentionally retained. Remove the plugin source separately if desired.
+The Noctalia plugin and helper are removed; saved window state is intentionally retained. If you registered a custom Noctalia path source, remove it separately with `noctalia msg plugins source remove minimizewin-dev`.
 
 ## Validation
 Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia bar widget is a compact per-window taskbar; the launcher is an additional way to find and restore windows.
