@@ -11,7 +11,8 @@ HYPR_MODULE="$HYPR_DIR/minimizewin"
 HYPR_MODULE_FILE="$HYPR_DIR/minimizewin.lua"
 HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
 PLUGIN_DIR="$DATA_HOME/noctalia/plugins/minimizewin"
-NOCTALIA_DIR="$CONFIG_HOME/noctalia"
+NOCTALIA_CONFIG_ROOT="${NOCTALIA_CONFIG_HOME:-$CONFIG_HOME}"
+NOCTALIA_DIR="$NOCTALIA_CONFIG_ROOT/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
 INSTALL_STATE="$STATE_HOME/minimizewin/installer"
 HELPER="$HOME/.local/bin/minimizewin"
@@ -74,7 +75,7 @@ install() {
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
   if [[ -f "$INSTALL_STATE/status" ]]; then
-    [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
+    [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" && -d "$PLUGIN_DIR" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
   else
     [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
     [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
@@ -122,6 +123,8 @@ uninstall() {
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+  rm -rf -- "$PLUGIN_DIR"
+  if command -v noctalia >/dev/null 2>&1; then noctalia msg config-reload >/dev/null 2>&1 || true; fi
   rm -rf -- "$STATE_HOME/minimizewin"
   printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
   printf '%s\n' 'Reload Hyprland with: hyprctl reload'
