@@ -120,22 +120,13 @@ install() {
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
-  if [[ ! -f "$INSTALL_STATE/status" ]]; then
-    atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
-    atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
-    atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
-    rm -rf -- "$PLUGIN_DIR"
-    mkdir -p "$PLUGIN_DIR"
-    cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
-    install_hypr_import
-  else
-    atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
-    atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
-    atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
-    rm -rf -- "$PLUGIN_DIR"
-    mkdir -p "$PLUGIN_DIR"
-    cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
-  fi
+  atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
+  atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
+  atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+  rm -rf -- "$PLUGIN_DIR"
+  mkdir -p "$PLUGIN_DIR"
+  cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
+  install_hypr_import
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
   apply_noctalia_settings
