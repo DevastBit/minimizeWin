@@ -14,6 +14,7 @@ local function render()
             local shortTitle = string.sub(title, 1, 20)
             if address ~= "" then
                 table.insert(children, ui.button({
+                    key = address,
                     glyph = "app-window",
                     text = shortTitle,
                     tooltip = title .. " — click to restore",
@@ -38,15 +39,6 @@ function restoreAddress(address)
     noctalia.runAsync({ helper, "restore", address }, function(result)
         if result.exitCode ~= 0 then
             noctalia.notify("MinimizeWin", result.stderr or "Could not restore the selected window")
-        end
-        refresh()
-    end)
-end
-
-function restoreLatest()
-    noctalia.runAsync({ helper, "restore" }, function(result)
-        if result.exitCode ~= 0 then
-            noctalia.notify("MinimizeWin", result.stderr or "Could not restore the latest window")
         end
         refresh()
     end)
