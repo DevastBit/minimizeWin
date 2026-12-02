@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/minimizewin"
+SPECIAL_WORKSPACE="special:minimized"
+
+need() {
+    command -v "$1" >/dev/null 2>&1 || {
+        printf 'minimizewin: required command not found: %s\n' "$1" >&2
+        exit 127
+    }
+}
+
+need hyprctl
+need jq
+
+mkdir -p "$STATE_DIR"
+
+state_path() {
+    local address="$1"
+    local safe
+    safe="$(printf '%s' "$address" | tr -cd '[:alnum:]')"
+    printf '%s/%s.json' "$STATE_DIR" "$safe"
+}
+
+minimize_active() {
+    local window address workspace workspace_name file tmp
+    window="$(hyprctl -j activewindow)"
+    address="$(jq -r '.address // empty' <<<"$window")"
+    workspace="$(jq -r '.workspace.id // empty' <<<"$window")"
+    workspace_name="$(jq -r '.workspace.name // empty' <<<"$window")"
+
+    if [[ -z "$address" || -z "$workspace" || "$workspace" == "null" ]]; then
+        printf 'minimizewin: no active window/workspace found.\n' >&2
+        return 1
+    fi
+
+    if [[ "$workspace_name" == special:* ]]; then
+        printf 'minimizewin: refusing to minimize a window already on a special workspace.\n' >&2
+        return 1
+    fi
+
+    file="$(state_path "$address")"
+    tmp="$file.tmp"
+    jq -n \
+        --arg address "$address" \
+        --argjson workspace "$workspace" \
+        --arg workspace_name "$workspace_name" \
+        --arg title "$(jq -r '.title // ""' <<<"$window")" \
+        --arg class "$(jq -r '.class // ""' <<<"$window")" \
+        '{address:$address, workspace_id:$workspace, workspace_name:$workspace_name, title:$title, class:$class}' > "$tmp"
+    mv "$tmp" "$file"
+
+    if ! hyprctl dispatch movetoworkspace "$SPECIAL_WORKSPACE,address:$address"; then
+        rm -f "$file"
+        printf 'minimizewin: Hyprland refused to move the window.\n' >&2
+        return 1
+    fi
+    printf 'Minimized: %s\n' "$address"
+}
+
+restore_one() {
+    local file="$1" address workspace exists
+    [[ -f "$file" ]] || return 1
+
+    address="$(jq -r '.address // empty' "$file")"
+    workspace="$(jq -r '.workspace_id // empty' "$file")"
+    if [[ -z "$address" || ! "$workspace" =~ ^-?[0-9]+$ ]]; then
+        rm -f "$file"
+        return 1
+    fi
+
+    exists="$(hyprctl -j clients | jq --arg address "$address" 'any(.[]; .address == $address)')"
+    if [[ "$exists" != "true" ]]; then
+        rm -f "$file"
+        return 1
+    fi
+
+    hyprctl dispatch movetoworkspace "$workspace,address:$address"
+    rm -f "$file"
+    printf 'Restored: %s (workspace %s)\n' "$address" "$workspace"
+}
+
+restore_latest() {
+    local file
+    file="$(find "$STATE_DIR" -maxdepth 1 -type f -name '*.json' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+    if [[ -z "$file" ]]; then
+        printf 'minimizewin: no minimized windows are recorded.\n'
+        return 1
+    fi
+    restore_one "$file"
+}
+
+list_minimized() {
+    local file address title class exists
+    shopt -s nullglob
+    local files=("$STATE_DIR"/*.json)
+    if (("${#files[@]}" == 0)); then
+        printf 'No minimized windows are recorded.\n'
+        return 0
+    fi
+
+    for file in "${files[@]}"; do
+        address="$(jq -r '.address // empty' "$file")"
+        title="$(jq -r '.title // ""' "$file")"
+        class="$(jq -r '.class // ""' "$file")"
+        exists="$(hyprctl -j clients | jq --arg address "$address" 'any(.[]; .address == $address)')"
+        if [[ "$exists" == "true" ]]; then
+            printf '%s | %s | %s\n' "$address" "$class" "$title"
+        else
+            rm -f "$file"
+        fi
+    done
+}
+
+case "${1:-}" in
+    minimize-active) minimize_active ;;
+    restore) restore_latest ;;
+    list) list_minimized ;;
+    *)
+        printf 'Usage: %s {minimize-active|restore|list}\n' "$0" >&2
+        exit 2
+        ;;
+esac
