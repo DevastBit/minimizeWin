@@ -9,6 +9,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Track multiple windows across numbered and named workspaces, preserving original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
+- Workspace-scoped Alt+Tab picker for normal and minimized windows.
 - Noctalia taskbar widget with one clickable title chip per minimized window.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
@@ -65,6 +66,20 @@ hl.bind("SUPER + SHIFT + CTRL + M", function()
     hl.exec_cmd("~/.local/bin/minimizewin restore-all")
 end)
 ```
+
+## Alt+Tab workspace switcher
+
+The Noctalia `/mw` provider lists normal and minimized windows from the **current workspace only**. Minimized windows from other workspaces are excluded. Selecting a normal window focuses it; selecting a minimized one restores it to its saved workspace and focuses it.
+
+Add this binding to `~/.config/hypr/hyprland.lua`:
+
+```lua
+hl.bind("ALT + TAB", function()
+    hl.exec_cmd("noctalia msg panel-toggle launcher /mw")
+end)
+```
+
+This is a picker-based Alt+Tab using Noctalia's existing launcher; it does not require installing another launcher package.
 
 ## Commands
 ```bash
