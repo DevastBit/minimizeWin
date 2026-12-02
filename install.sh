@@ -61,25 +61,6 @@ restore_managed_backups() {
   done
 }
 
-save_noctalia_settings() {
-  local key value
-  for key in style mru show_caption show_count show_app_icon show_all_outputs current_workspace_only; do
-    [[ -f "$INSTALL_STATE/original.$key" ]] && continue
-    value="$(noctalia msg config-get "shell.window_switcher.$key")" || die "Could not read Noctalia setting: $key"
-    printf '%s' "$value" > "$INSTALL_STATE/original.$key"
-  done
-}
-
-apply_noctalia_settings() {
-  noctalia msg config-set shell.window_switcher.style "'compact'" >/dev/null
-  noctalia msg config-set shell.window_switcher.mru true >/dev/null
-  noctalia msg config-set shell.window_switcher.show_caption true >/dev/null
-  noctalia msg config-set shell.window_switcher.show_count true >/dev/null
-  noctalia msg config-set shell.window_switcher.show_app_icon true >/dev/null
-  noctalia msg config-set shell.window_switcher.show_all_outputs false >/dev/null
-  noctalia msg config-set shell.window_switcher.current_workspace_only true >/dev/null
-}
-
 restore_noctalia_settings() {
   local key value
   [[ -d "$INSTALL_STATE" ]] || return 0
@@ -166,7 +147,7 @@ rollback_on_exit() {
 trap rollback_on_exit EXIT
 
 install() {
-  local existing=0
+  local existing=0 legacy_settings=0 saved
   need bash; need jq; need hyprctl; need python; need noctalia; need grim
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
@@ -179,7 +160,21 @@ install() {
   fi
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
-  if (( existing == 0 )); then backup_managed_paths; fi
+  if (( existing == 0 )); then
+    backup_managed_paths
+  else
+    # Older releases changed Noctalia's native switcher preferences. Restore
+    # the user's saved values once while upgrading to the independent panel.
+    for saved in "$INSTALL_STATE"/original.*; do
+      [[ -f "$saved" ]] || continue
+      legacy_settings=1
+      break
+    done
+    if (( legacy_settings )); then
+      restore_noctalia_settings
+      rm -f -- "$INSTALL_STATE"/original.*
+    fi
+  fi
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
   atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
   atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
