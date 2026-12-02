@@ -140,7 +140,7 @@ install() {
   noctalia msg config-reload >/dev/null
   apply_noctalia_settings
   if noctalia msg config-get plugins.enabled | jq -e 'index("devastbit/minimizewin") != null' >/dev/null 2>&1; then
-    printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-was-enabled"
+    printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-was-enabled"
   fi
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
   printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
