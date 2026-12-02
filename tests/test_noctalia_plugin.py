@@ -22,6 +22,7 @@ for source in (widget, launcher):
 
 assert "onClick = function()" in widget
 assert "restoreAddress(address)" in widget
+assert "key = address" in widget
 assert "id = address" in launcher
 assert 'if not id:match("^0x[%x]+$") then return end' in launcher
 print("Noctalia manifest and entry API checks passed.")
