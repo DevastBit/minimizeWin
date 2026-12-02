@@ -85,20 +85,15 @@ minimizewin list
 minimizewin list --json
 ```
 
-## Noctalia
-Alternatively, instead of `install-noctalia`, register the repository's `noctalia` directory as a local plugin source:
-```bash
-noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
-noctalia msg plugins enable devastbit/minimizewin
-``
-Add **Minimized Windows** to a Noctalia bar. Each minimized window appears as its own compact, clickable title chip; selecting one restores that exact window. The widget also has a refresh control. In the launcher, type `/mw` and select a result to restore a window. Install the helper first; the plugin does not alter system configuration.
+## Noctalia integration
+
+The installer deploys and enables the local Noctalia plugin automatically. Add **Minimized Windows** from the bar's Add-widget picker. Each minimized window gets its own restore button. In the launcher, type `/mw` to find minimized windows on the active workspace and restore one.
+
+The regular Alt+Tab overlay is Noctalia's native window switcher, configured for compact real window previews, MRU ordering, and the current workspace. It uses Noctalia's held-modifier IPC, so releasing Alt activates the selected window and Shift+Alt+Tab moves backward.
 
 ## Uninstall
-```bash
-./install.sh uninstall-noctalia
-./install.sh uninstall
-``
-The Noctalia plugin and helper are removed; saved window state is intentionally retained. If you registered a custom Noctalia path source, remove it separately with `noctalia msg plugins source remove minimizewin-dev`.
+
+Run `./install.sh uninstall` from the cloned repository. The installer restores the saved Noctalia switcher settings, restores any windows still minimized by minimizeWin, disables the plugin only if it was not enabled before installation, and removes only files and the marked Hyprland import managed by this project. User-owned configuration and unrelated state are preserved.
 
 ## Validation
 Live compositor testing requires a running Hyprland 0.57.x session with a matching hyprbars build. The repository cannot bundle a universal ABI-compatible plugin binary. Minimize moves windows to a hidden special workspace; it does not suspend applications. The Noctalia bar widget is a compact per-window taskbar; the launcher is an additional way to find and restore windows.
