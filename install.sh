@@ -21,7 +21,7 @@ END_MARKER="-- <<< minimizeWin managed import <<<"
 
 die() { printf 'minimizeWin: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"; }
-atomic_copy() { local src="$1" dst="$2" tmp; mkdir -p "$(dirname "$dst")"; tmp="$(mktemp "${dst}.tmp.XXXXXX")"; install -m "${3:-0644}" "$src" "$tmp"; mv -f "$tmp" "$dst"; }
+atomic_copy() { local src="$1" dst="$2" tmp; mkdir -p "$(dirname "$dst")"; tmp="$(mktemp "${dst}.tmp.XXXXXX")"; command install -m "${3:-0644}" "$src" "$tmp"; mv -f "$tmp" "$dst"; }
 
 save_noctalia_settings() {
   local key value
