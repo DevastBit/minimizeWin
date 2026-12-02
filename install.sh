@@ -164,9 +164,10 @@ install() {
   INSTALL_ROLLBACK=0
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
-    printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
+    printf '%s\n' 'Hyprbars titlebar preset installed; enable the matching Hyprbars plugin to show window buttons.'
   else
-    printf '%s\n' 'Hyprbars is optional; install a build matching your Hyprland version to enable titlebar buttons.'
+    printf '%s\n' 'Titlebar buttons need Hyprbars. On Arch Linux install its manager with: sudo pacman -S hyprpm'
+    printf '%s\n' 'Then follow the version-pinned Hyprbars commands in README.md.'
   fi
   printf '\n%s\n' 'minimizeWin installed.' 'Reload Hyprland with: hyprctl reload' 'Alt+Tab: thumbnail switcher' 'Super+M: minimize active window' 'Super+Shift+M: restore latest' 'Super+Shift+Ctrl+M: restore all'
 }
