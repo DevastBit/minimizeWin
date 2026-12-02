@@ -29,8 +29,8 @@ end
 
 function onQuery(query)
     latestQuery = query
-    launcher.setResults(query, { { id = "__loading", title = "Searching minimized windows…", glyph = "loader" } })
-    local started = noctalia.runAsync(helperCommand("list", "--json"), function(result)
+    launcher.setResults(query, { { id = "__loading", title = "Loading windows on this workspace…", glyph = "loader" } })
+    local started = noctalia.runAsync(helperCommand("switcher-list", "--json"), function(result)
         if latestQuery ~= query then return end
         if result.exitCode ~= 0 then
             launcher.setResults(query, { { id = "__error", title = "minimizewin helper unavailable", subtitle = result.stderr or "Install the helper first", glyph = "alert-circle" } })
@@ -45,13 +45,13 @@ function onQuery(query)
                 table.insert(results, {
                     id = address,
                     title = displayName(entry),
-                    subtitle = tostring(entry.class or "Application") .. " · workspace " .. tostring(entry.workspace_name or entry.workspace_id or "?"),
+                    subtitle = (entry.minimized and "Minimized · " or "") .. tostring(entry.class or "Application"),
                     glyph = "app-window",
                 })
             end
         end
         if #results == 0 then
-            results = { { id = "__empty", title = "No minimized windows", subtitle = "Minimize a window with its titlebar button", glyph = "check-circle" } }
+            results = { { id = "__empty", title = "No windows on this workspace", subtitle = "Windows from other workspaces are intentionally hidden", glyph = "check-circle" } }
         end
         launcher.setResults(query, results)
     end)
@@ -62,7 +62,7 @@ end
 
 function onActivate(id)
     if not id:match("^0x[%x]+$") then return end
-    noctalia.runAsync(helperCommand("restore", id), function(result)
-        if result.exitCode ~= 0 then noctalia.notify("MinimizeWin", result.stderr or "Could not restore the selected window") end
+    noctalia.runAsync(helperCommand("focus", id), function(result)
+        if result.exitCode ~= 0 then noctalia.notify("MinimizeWin", result.stderr or "Could not focus the selected window") end
     end)
 end
