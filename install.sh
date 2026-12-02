@@ -15,7 +15,7 @@ NOCTALIA_CONFIG_ROOT="${NOCTALIA_CONFIG_HOME:-$CONFIG_HOME}"
 NOCTALIA_DIR="$NOCTALIA_CONFIG_ROOT/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
 INSTALL_STATE="$STATE_HOME/minimizewin/installer"
-HYPRBARS_BACKUP="$INSTALL_STATE/backup.minimizewin-hyprbars.lua"
+BACKUP_DIR="$INSTALL_STATE/backups"
 HELPER="$HOME/.local/bin/minimizewin"
 BEGIN_MARKER="-- >>> minimizeWin managed import >>>"
 END_MARKER="-- <<< minimizeWin managed import <<<"
@@ -23,6 +23,43 @@ END_MARKER="-- <<< minimizeWin managed import <<<"
 die() { printf 'minimizeWin: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"; }
 atomic_copy() { local src="$1" dst="$2" tmp; mkdir -p "$(dirname "$dst")"; tmp="$(mktemp "${dst}.tmp.XXXXXX")"; command install -m "${3:-0644}" "$src" "$tmp"; mv -f "$tmp" "$dst"; }
+
+backup_managed_paths() {
+  local name path
+  mkdir -p "$BACKUP_DIR"
+  for name in helper hypr_module hyprbars_module noctalia_config plugin_dir; do
+    case "$name" in
+      helper) path="$HELPER" ;;
+      hypr_module) path="$HYPR_MODULE_FILE" ;;
+      hyprbars_module) path="$HYPRBARS_MODULE" ;;
+      noctalia_config) path="$NOCTALIA_CONFIG" ;;
+      plugin_dir) path="$PLUGIN_DIR" ;;
+    esac
+    if [[ -e "$path" || -L "$path" ]]; then
+      [[ ! -e "$BACKUP_DIR/$name" && ! -L "$BACKUP_DIR/$name" ]] || die "Backup already exists for $path; refusing to overwrite it."
+      mkdir -p "$(dirname "$BACKUP_DIR/$name")"
+      mv -- "$path" "$BACKUP_DIR/$name"
+    fi
+  done
+}
+
+restore_managed_backups() {
+  local name path
+  [[ -d "$BACKUP_DIR" ]] || return 0
+  for name in helper hypr_module hyprbars_module noctalia_config plugin_dir; do
+    [[ -e "$BACKUP_DIR/$name" || -L "$BACKUP_DIR/$name" ]] || continue
+    case "$name" in
+      helper) path="$HELPER" ;;
+      hypr_module) path="$HYPR_MODULE_FILE" ;;
+      hyprbars_module) path="$HYPRBARS_MODULE" ;;
+      noctalia_config) path="$NOCTALIA_CONFIG" ;;
+      plugin_dir) path="$PLUGIN_DIR" ;;
+    esac
+    mkdir -p "$(dirname "$path")"
+    [[ ! -e "$path" && ! -L "$path" ]] || rm -rf -- "$path"
+    mv -- "$BACKUP_DIR/$name" "$path"
+  done
+}
 
 save_noctalia_settings() {
   local key value
@@ -116,7 +153,7 @@ rollback_on_exit() {
     fi
     remove_hypr_import >/dev/null 2>&1 || true
     rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
-    if [[ -f "$HYPRBARS_BACKUP" ]]; then mkdir -p "$HYPR_DIR"; mv -f -- "$HYPRBARS_BACKUP" "$HYPRBARS_MODULE"; fi
+    restore_managed_backups
     rm -rf -- "$PLUGIN_DIR"
     noctalia msg config-reload >/dev/null 2>&1 || true
     restore_noctalia_settings >/dev/null 2>&1 || true
@@ -145,10 +182,7 @@ install() {
   fi
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
-  if (( existing == 0 )) && [[ -e "$HYPRBARS_MODULE" ]]; then
-    [[ ! -e "$HYPRBARS_BACKUP" ]] || die "A recovery backup already exists at $HYPRBARS_BACKUP; refusing to overwrite it."
-    mv -- "$HYPRBARS_MODULE" "$HYPRBARS_BACKUP"
-  fi
+  if (( existing == 0 )); then backup_managed_paths; fi
   save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
   atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
@@ -193,7 +227,7 @@ uninstall() {
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
-  if [[ -f "$HYPRBARS_BACKUP" ]]; then mv -f -- "$HYPRBARS_BACKUP" "$HYPRBARS_MODULE"; fi
+  restore_managed_backups
   rm -rf -- "$PLUGIN_DIR"
   if command -v noctalia >/dev/null 2>&1; then
     noctalia msg config-reload >/dev/null 2>&1 || true
