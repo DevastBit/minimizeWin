@@ -16,6 +16,7 @@ jobs:
           bash -n install.sh
           bash -n src/minimizewin
           bash -n tests/test_minimizewin.sh
+          python -m py_compile tests/test_noctalia_plugin.py
       - name: Run helper tests
         run: |
           sudo apt-get update
