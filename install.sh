@@ -21,7 +21,41 @@ END_MARKER="-- <<< minimizeWin managed import <<<"
 
 die() { printf 'minimizeWin: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"; }
-atomic_copy() { local src="$1" dst="$2"; mkdir -p "$(dirname "$dst")"; install -m "${3:-0644}" "$src" "$dst.tmp.$$"; mv -f "$dst.tmp.$$" "$dst"; }
+atomic_copy() { local src="$1" dst="$2"; mkdir -p "$(dirname "$dst")"; install -m "${3:-0644}" "$src" "$dst.tmp.$"; mv -f "$dst.tmp.$" "$dst"; }
+
+save_noctalia_settings() {
+  local key value
+  for key in style mru show_caption show_count show_app_icon show_all_outputs current_workspace_only; do
+    [[ -f "$INSTALL_STATE/original.$key" ]] && continue
+    value="$(noctalia msg config-get "shell.window_switcher.$key")" || die "Could not read Noctalia setting: $key"
+    printf '%s' "$value" > "$INSTALL_STATE/original.$key"
+  done
+}
+
+apply_noctalia_settings() {
+  noctalia msg config-set shell.window_switcher.style "'compact'" >/dev/null
+  noctalia msg config-set shell.window_switcher.mru true >/dev/null
+  noctalia msg config-set shell.window_switcher.show_caption true >/dev/null
+  noctalia msg config-set shell.window_switcher.show_count true >/dev/null
+  noctalia msg config-set shell.window_switcher.show_app_icon true >/dev/null
+  noctalia msg config-set shell.window_switcher.show_all_outputs false >/dev/null
+  noctalia msg config-set shell.window_switcher.current_workspace_only true >/dev/null
+}
+
+restore_noctalia_settings() {
+  local key value
+  [[ -d "$INSTALL_STATE" ]] || return 0
+  for key in style mru show_caption show_count show_app_icon show_all_outputs current_workspace_only; do
+    [[ -f "$INSTALL_STATE/original.$key" ]] || continue
+    value="$(cat "$INSTALL_STATE/original.$key")"
+    if [[ "$key" == "style" ]]; then
+      noctalia msg config-set "shell.window_switcher.$key" "'$value'" >/dev/null
+    else
+      [[ "$value" == "true" || "$value" == "false" ]] || die "Refusing to restore invalid saved Noctalia value for $key"
+      noctalia msg config-set "shell.window_switcher.$key" "$value" >/dev/null
+    fi
+  done
+}
 
 install_hypr_import() {
   [[ -f "$HYPR_MAIN" ]] || die "Hyprland Lua config not found: $HYPR_MAIN"
@@ -83,6 +117,7 @@ install() {
     [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
   fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
+  save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
   if [[ ! -f "$INSTALL_STATE/status" ]]; then
     atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
@@ -101,6 +136,7 @@ install() {
   fi
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
+  apply_noctalia_settings
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
   printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
@@ -120,12 +156,14 @@ uninstall() {
   fi
   if command -v noctalia >/dev/null 2>&1; then
     [[ ! -f "$INSTALL_STATE/plugin-enabled" ]] || noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
-    noctalia msg config-reload >/dev/null 2>&1 || true
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
   rm -rf -- "$PLUGIN_DIR"
-  if command -v noctalia >/dev/null 2>&1; then noctalia msg config-reload >/dev/null 2>&1 || true; fi
+  if command -v noctalia >/dev/null 2>&1; then
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    restore_noctalia_settings
+  fi
   rm -rf -- "$STATE_HOME/minimizewin"
   printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
   printf '%s\n' 'Reload Hyprland with: hyprctl reload'
