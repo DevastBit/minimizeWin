@@ -10,6 +10,7 @@ HYPR_MAIN="$HYPR_DIR/hyprland.lua"
 HYPR_MODULE="$HYPR_DIR/minimizewin"
 HYPR_MODULE_FILE="$HYPR_DIR/minimizewin.lua"
 HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
+PLUGIN_DIR="$DATA_HOME/noctalia/plugins/minimizewin"
 NOCTALIA_DIR="$CONFIG_HOME/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
 INSTALL_STATE="$STATE_HOME/minimizewin/installer"
@@ -69,7 +70,8 @@ PY
 }
 
 install() {
-  need bash; need jq; need hyprctl; need python3
+  need bash; need jq; need hyprctl; need python3; need noctalia
+  noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
   if [[ -f "$INSTALL_STATE/status" ]]; then
@@ -78,6 +80,7 @@ install() {
     [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
     [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
     [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
+    [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
   fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
@@ -85,28 +88,20 @@ install() {
     atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
     atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
     atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+    mkdir -p "$PLUGIN_DIR"
+    cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
     install_hypr_import
   else
     atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
     atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
     atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+    mkdir -p "$PLUGIN_DIR"
+    cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
   fi
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
-  if command -v noctalia >/dev/null 2>&1; then
-    noctalia msg config-reload >/dev/null 2>&1 || true
-    if noctalia msg plugins source add "$PLUGIN_SOURCE" path "$ROOT/noctalia" >/dev/null 2>&1; then
-      printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-source-added"
-      if noctalia msg plugins enable devastbit/minimizewin >/dev/null 2>&1; then
-        printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
-      else
-        printf '%s\n' 'Noctalia plugin could not be enabled; native switcher and helper are installed.'
-      fi
-    else
-      printf '%s\n' 'Noctalia plugin source was not added (it may already exist); native switcher and helper are installed.'
-    fi
-  else
-    printf '%s\n' 'Noctalia CLI not found; Noctalia integration will activate after it is installed and configured.'
-  fi
+  noctalia msg config-reload >/dev/null
+  noctalia msg plugins enable devastbit/minimizewin >/dev/null
+  printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
     printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
   else
@@ -123,7 +118,6 @@ uninstall() {
   fi
   if command -v noctalia >/dev/null 2>&1; then
     [[ ! -f "$INSTALL_STATE/plugin-enabled" ]] || noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
-    [[ ! -f "$INSTALL_STATE/plugin-source-added" ]] || noctalia msg plugins source remove "$PLUGIN_SOURCE" >/dev/null 2>&1 || true
     noctalia msg config-reload >/dev/null 2>&1 || true
   fi
   remove_hypr_import
