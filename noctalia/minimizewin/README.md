@@ -40,9 +40,10 @@ The plugin invokes the helper through Noctalia's shell subprocess API; it does n
 
 ## Workspace-scoped Alt+Tab picker
 
-The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized entry restores it to its original workspace and floating geometry. Replace any previous Alt+Tab binding with this direct dispatcher binding:
+The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized entry restores it to its original workspace and floating geometry. Put this at the very end of `~/.config/hypr/hyprland.lua`, after other config includes and keybind definitions. Unbinding first prevents an older Alt+Tab definition from competing with this one:
 
 ```lua
+hl.unbind("ALT + TAB")
 hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
 ```
 
