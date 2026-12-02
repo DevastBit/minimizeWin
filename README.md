@@ -15,12 +15,16 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 ## Requirements
 Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision, Bash, jq, GNU findutils, util-linux (`flock` recommended). Noctalia Shell v5+ is required only for its optional integration. The plugin targets API level 9 (the minimum level required for function-valued UI callbacks).
 
-Hyprland plugins are ABI-sensitive. Install the plugin for your exact Hyprland build:
+Hyprland plugins are ABI-sensitive. For Hyprland 0.57.x, use the matching official plugin release instead of building the moving `main` branch:
+
 ```bash
 hyprpm update
-hyprpm add https://github.com/hyprwm/hyprland-plugins
+hyprpm add https://github.com/hyprwm/hyprland-plugins v0.57.00
 hyprpm enable hyprbars
+hyprpm reload
 ```
+
+The explicit `v0.57.00` revision avoids the upstream `main` branch's incompatible rounding API for Hyprland 0.57.2. The upstream issue and its version-specific workaround are documented in [hyprland-plugins issue #724](https://github.com/hyprwm/hyprland-plugins/issues/724).
 
 ## Install
 ```bash
@@ -30,13 +34,21 @@ noctalia msg plugins enable devastbit/minimizewin
 ```
 The first command installs `~/.local/bin/minimizewin`. The second installs the Noctalia plugin under `$XDG_DATA_HOME/noctalia/plugins/minimizewin` (default: `~/.local/share/noctalia/plugins/minimizewin`); the third enables it. Then add **Minimized Windows** from Noctalia's Add Widget picker.
 
-After installing hyprbars, load exactly one preset from your `~/.config/hypr/hyprland.lua` using Lua `require()` (Hyprland 0.55+ uses Lua configuration):
+After installing and enabling hyprbars, load exactly one preset from your `~/.config/hypr/hyprland.lua` using Lua `require()` (Hyprland 0.55+ uses Lua configuration):
 
 ```lua
 -- Choose ONE preset; use the absolute path to your cloned repository.
 require("/absolute/path/to/minimizeWin/config/hyprbars")
 -- Or instead:
 -- require("/absolute/path/to/minimizeWin/config/hyprbars-light")
+```
+
+The presets safely do nothing while Hyprbars is not loaded. When Hyprbars initializes it reloads the Hyprland config, at which point the preset applies its settings and registers the buttons. To load enabled plugins automatically on each Hyprland start, add this once to `hyprland.lua`:
+
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("hyprpm reload")
+end)
 ```
 
 Keep the repository at that path, or update the `require()` path if you move it. Both presets provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
@@ -70,14 +82,14 @@ Alternatively, instead of `install-noctalia`, register the repository's `noctali
 ```bash
 noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
 noctalia msg plugins enable devastbit/minimizewin
-```
+``
 Add **Minimized Windows** to a Noctalia bar. Each minimized window appears as its own compact, clickable title chip; selecting one restores that exact window. The widget also has a refresh control. In the launcher, type `/mw` and select a result to restore a window. Install the helper first; the plugin does not alter system configuration.
 
 ## Uninstall
 ```bash
 ./install.sh uninstall-noctalia
 ./install.sh uninstall
-```
+``
 The Noctalia plugin and helper are removed; saved window state is intentionally retained. If you registered a custom Noctalia path source, remove it separately with `noctalia msg plugins source remove minimizewin-dev`.
 
 ## Validation
