@@ -77,7 +77,7 @@ list_minimized() {
         address="$(jq -r '.address // empty' "$file")"
         if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then entries="$(jq --slurpfile item "$file" '. + $item' <<<"$entries")"; else rm -f "$file"; fi
       done
-      jq -c 'sort_by(.minimized_at)' <<<"$entries"; return 0
+      jq -c 'sort_by(.minimized_at) | reverse' <<<"$entries"; return 0
     fi
     if (("${#files[@]}" == 0)); then printf 'No minimized windows are recorded.\n'; return 0; fi
     clients="$(hyprctl -j clients)"
