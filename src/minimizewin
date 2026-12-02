@@ -43,8 +43,22 @@ restore_one() {
     if [[ ! "$workspace" =~ ^-?[1-9][0-9]*$ ]]; then rm -f "$file"; printf 'Invalid saved workspace; cleared stale state.\n' >&2; return 1; fi
     if ! client_exists "$address"; then rm -f "$file"; printf 'Window %s no longer exists; cleared stale state.\n' "$address" >&2; return 1; fi
     hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", window = \"address:$address\", follow = true })"
+    # Tiled windows are positioned by the active layout. Restore geometry only
+    # for windows that were floating when minimized.
+    if [[ "$(jq -r '.floating // false' "$file")" == "true" ]]; then
+        local x y width height
+        IFS=$'\\t' read -r x y < <(jq -r '[.at[0], .at[1]] | @tsv' "$file")
+        IFS=$'\\t' read -r width height < <(jq -r '[.size[0], .size[1]] | @tsv' "$file")
+        if [[ "$x" =~ ^-?[0-9]+([.][0-9]+)?$ && "$y" =~ ^-?[0-9]+([.][0-9]+)?$ &&
+              "$width" =~ ^[0-9]+([.][0-9]+)?$ && "$height" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+            hyprctl dispatch "hl.dsp.window.move({ window = \"address:$address\", x = $x, y = $y, relative = false })"
+            hyprctl dispatch "hl.dsp.window.resize({ window = \"address:$address\", x = $width, y = $height, relative = false })"
+        else
+            printf 'Saved geometry is invalid; restored window without geometry adjustment.\\n' >&2
+        fi
+    fi
     rm -f "$file"
-    printf 'Restored: %s (workspace %s)\n' "$address" "$workspace"
+    printf 'Restored: %s (workspace %s, original geometry)\\n' "$address" "$workspace"
 }
 restore_latest() {
     local file address
