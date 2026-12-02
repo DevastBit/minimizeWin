@@ -171,6 +171,7 @@ install() {
 
 uninstall() {
   need jq; need hyprctl; need noctalia; need python
+  [[ -f "$INSTALL_STATE/status" ]] || die "No minimizeWin installation marker found; refusing to remove unowned files."
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running; start it before uninstalling so previous settings can be restored."
   hyprctl -j clients >/dev/null 2>&1 || die "Hyprland is not running; start the compositor before uninstalling."
   if [[ -x "$HELPER" ]]; then
