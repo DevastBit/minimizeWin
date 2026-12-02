@@ -18,6 +18,12 @@ Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision
 
 Hyprland plugins are ABI-sensitive. For Hyprland 0.57.x, use the matching official plugin release instead of building the moving `main` branch:
 
+On Arch Linux, `hyprpm` is packaged separately from Hyprland. Install it first if the command is missing:
+
+```bash
+sudo pacman -S hyprpm
+```
+
 ```bash
 hyprpm update
 hyprpm add https://github.com/hyprwm/hyprland-plugins 2e03a09a92ba8b0adcd2840a69d84ffc2174b886
