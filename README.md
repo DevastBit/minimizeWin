@@ -107,5 +107,5 @@ Live compositor testing requires a running Hyprland 0.57.x session with a matchi
 ## Layout
 - `src/minimizewin`: CLI and state management.
 - `config/hyprbars.lua` / `config/hyprbars-light.lua`: dark and light titlebar presets.
-- `noctalia/minimizewin`: Noctalia widget and launcher provider.
+- `noctalia/minimizewin`: Noctalia widget, thumbnail panel and launcher provider.
 - `install.sh`: installer/uninstaller.
