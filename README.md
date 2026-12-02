@@ -9,7 +9,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Track multiple windows across numbered and named workspaces, preserving original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
-- Workspace-scoped Alt+Tab picker for normal and minimized windows, including restore to saved floating geometry.
+- Native Noctalia Alt+Tab switcher with real window snapshots, MRU ordering and current-workspace scope.
 - Noctalia taskbar widget with one clickable title chip per minimized window.
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
@@ -95,7 +95,7 @@ minimizewin list --json
 
 The installer deploys and enables the local Noctalia plugin automatically. Add **Minimized Windows** from the bar's Add-widget picker. Each minimized window gets its own restore button. In the launcher, type `/mw` to find minimized windows on the active workspace and restore one.
 
-The regular Alt+Tab overlay is Noctalia's native window switcher, configured for compact real window previews, MRU ordering, and the current workspace. It uses Noctalia's held-modifier IPC, so releasing Alt activates the selected window and Shift+Alt+Tab moves backward.
+Alt+Tab uses Noctalia's native thumbnail switcher, configured for compact previews, MRU ordering and current-workspace scope. Releasing Alt activates the selected window; Shift+Alt+Tab cycles backward. Minimized windows are exposed by the MinimizeWin bar widget and the `/mw` launcher provider, both scoped to the active workspace.
 
 ## Uninstall
 
