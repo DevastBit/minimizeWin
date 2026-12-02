@@ -10,7 +10,15 @@ Adds a Noctalia bar widget and launcher provider for the minimizeWin Hyprland he
 
 ## Install from this repository
 
-Register the `noctalia` directory as a local plugin source:
+From the repository root, install both parts and enable the plugin:
+
+```bash
+./install.sh
+./install.sh install-noctalia
+noctalia msg plugins enable devastbit/minimizewin
+```
+
+Alternatively, register the repository's `noctalia` directory as a local plugin source:
 
 ```bash
 noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
@@ -27,4 +35,4 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 - Open the Noctalia launcher and type `/mw`.
 - Select a result to restore that exact window to its original workspace.
 
-The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration or install executables. Install/update the helper with the repository's `./install.sh`.
+The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration. Remove a manually installed copy with `./install.sh uninstall-noctalia`.
