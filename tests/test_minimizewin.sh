@@ -36,6 +36,7 @@ cat > "$TMP/bin/noctalia" <<'MOCK'
 #!/usr/bin/env bash
 case "$*" in
   "msg status"|"msg config-reload"|"msg config-set "*|"msg plugins enable devastbit/minimizewin"|"msg plugins disable devastbit/minimizewin") exit 0 ;;
+  "msg config-get plugins.enabled") printf '[]\n' ;;
   "msg config-get shell.window_switcher.style") printf 'carousel\n' ;;
   "msg config-get shell.window_switcher.mru") printf 'false\n' ;;
   "msg config-get shell.window_switcher.show_caption") printf 'true\n' ;;
