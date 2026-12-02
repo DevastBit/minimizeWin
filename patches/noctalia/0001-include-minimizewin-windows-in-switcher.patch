@@ -1,0 +1,18 @@
+diff --git a/src/shell/switcher/window_switcher_membership.h b/src/shell/switcher/window_switcher_membership.h
+index 0000000..0000000 100644
+--- a/src/shell/switcher/window_switcher_membership.h
++++ b/src/shell/switcher/window_switcher_membership.h
+@@ -65,6 +65,14 @@ namespace switcher_membership {
+     if (assignmentKey.empty()) {
+       return false;
+     }
++    // minimizeWin parks windows in this dedicated Hyprland special workspace.
++    // Keep those entries in the native switcher alongside the active workspace,
++    // even while another special workspace overlay is open.
++    if (assignmentKey == "special:minimized" || assignmentKey == "name:minimized") {
++      return true;
++    }
+     if (!membership.overlayKeys.empty()) {
+       return std::ranges::any_of(membership.overlayKeys, [assignmentKey](const std::string& key) {
+         return std::string_view(key) == assignmentKey;
+       });
