@@ -28,7 +28,8 @@ for source in (widget, launcher, panel):
     assert "helperCommand(" in source, "helper commands must be shell-quoted"
     assert "noctalia.json.decode" in source
 
-assert "panel-toggle devastbit/minimizewin:switcher" in widget
+assert 'noctalia.togglePanel("devastbit/minimizewin:switcher")' in widget
+assert "noctalia msg panel-toggle" not in widget
 assert "ui.image" in panel
 assert "function onKey(chord, pressed)" in panel
 assert "restoreAll()" in panel
