@@ -83,7 +83,7 @@ restore_one() {
         fi
     fi
     rm -f "$file"
-    printf 'Restored: %s (workspace %s, saved floating geometry)\n' "$address" "$workspace"
+    printf 'Restored: %s (workspace %s)\n' "$address" "$workspace"
 }
 restore_latest() {
     local file address
