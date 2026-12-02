@@ -1,53 +1,33 @@
 local helper = noctalia.expandPath("~/.local/bin/minimizewin")
 local entries = {}
 local busy = false
+
 local function shellQuote(value)
     return "'" .. string.gsub(value, "'", "'\\''") .. "'"
 end
+
 local function helperCommand(...)
     local parts = { shellQuote(helper) }
     for _, arg in ipairs({...}) do table.insert(parts, shellQuote(tostring(arg))) end
     return table.concat(parts, " ")
 end
 
-local restoreAddress
-local function render()
-    local children = {}
-    local container = barWidget.isVertical() and ui.column or ui.row
-    if #entries == 0 then
-        table.insert(children, ui.label({ text = "No minimized windows" }))
-    else
-        for _, entry in ipairs(entries) do
-            local address = tostring(entry.address or "")
-            local title = tostring(entry.title or entry.class or "Window")
-            if address:match("^0x[%x]+$") then
-                table.insert(children, ui.button({
-                    key = address,
-                    glyph = "app-window",
-                    text = title,
-                    tooltip = title .. " — click to restore",
-                    variant = "ghost",
-                    onClick = function() restoreAddress(address) end,
-                }))
-            end
+local function openSwitcher()
+    noctalia.runAsync("noctalia msg panel-toggle devastbit/minimizewin:switcher", function(result)
+        if result.exitCode ~= 0 then
+            noctalia.notify("MinimizeWin", result.stderr or "Could not open the minimized-window switcher")
         end
-    end
-    table.insert(children, ui.button({
-        glyph = "refresh",
-        tooltip = "Refresh minimized windows",
-        variant = "ghost",
-        onClick = function() refresh() end,
-    }))
-    barWidget.render(container({ gap = 4, align = "center" }, children))
+    end)
 end
 
-restoreAddress = function(address)
-    noctalia.runAsync(helperCommand("restore", address), function(result)
-        if result.exitCode ~= 0 then
-            noctalia.notify("MinimizeWin", result.stderr or "Could not restore the selected window")
-        end
-        refresh()
-    end)
+local function render()
+    barWidget.render(ui.button({
+        glyph = "app-window",
+        text = tostring(#entries),
+        tooltip = "Minimized windows — click to browse thumbnails",
+        variant = "ghost",
+        onClick = openSwitcher,
+    }))
 end
 
 function refresh()
@@ -57,16 +37,10 @@ function refresh()
         busy = false
         if result.exitCode ~= 0 then
             entries = {}
-            local container = barWidget.isVertical() and ui.column or ui.row
-            barWidget.render(container({ gap = 4, align = "center" }, {
-                ui.glyph({ name = "alert-circle", size = 14 }),
-                ui.label({ text = "MinimizeWin helper unavailable" }),
-                ui.button({ glyph = "refresh", tooltip = "Retry", variant = "ghost", onClick = function() refresh() end }),
-            }))
-            return
+        else
+            local ok, decoded = pcall(noctalia.json.decode, result.stdout or "[]")
+            entries = ok and type(decoded) == "table" and decoded or {}
         end
-        local ok, decoded = pcall(noctalia.json.decode, result.stdout or "[]")
-        entries = ok and type(decoded) == "table" and decoded or {}
         render()
     end)
     if not started then
@@ -82,5 +56,5 @@ function update()
 end
 
 function onClick()
-    refresh()
+    openSwitcher()
 end
