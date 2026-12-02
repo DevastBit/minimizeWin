@@ -19,12 +19,12 @@ Hyprland plugins are ABI-sensitive. For Hyprland 0.57.x, use the matching offici
 
 ```bash
 hyprpm update
-hyprpm add https://github.com/hyprwm/hyprland-plugins v0.57.00
+hyprpm add https://github.com/hyprwm/hyprland-plugins 2e03a09a92ba8b0adcd2840a69d84ffc2174b886
 hyprpm enable hyprbars
 hyprpm reload
 ```
 
-The explicit `v0.57.00` revision avoids the upstream `main` branch's incompatible rounding API for Hyprland 0.57.2. The upstream issue and its version-specific workaround are documented in [hyprland-plugins issue #724](https://github.com/hyprwm/hyprland-plugins/issues/724).
+The explicit commit above is the official `hyprland-plugins` manifest pin for your Hyprland 0.57.2 commit (`11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`). It uses the compatible scalar-rounding API; the moving upstream `main` branch currently contains a different rounding API and fails against these headers. This pin was verified against the official manifest and the build failure reported in [hyprland-plugins issue #724](https://github.com/hyprwm/hyprland-plugins/issues/724).
 
 ## Install
 ```bash
