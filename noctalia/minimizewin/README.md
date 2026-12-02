@@ -40,7 +40,7 @@ The plugin invokes the helper through Noctalia's shell subprocess API; it does n
 
 ## Workspace-scoped Alt+Tab picker
 
-The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized entry restores it to its original workspace and floating geometry. Put this at the very end of `~/.config/hypr/hyprland.lua`, after other config includes and keybind definitions. Unbinding first prevents an older Alt+Tab definition from competing with this one:
+The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized floating entry restores its original workspace, monitor-relative position and size. Tiled windows are reinserted by the active Hyprland layout, which may choose a different tile slot. Put this at the very end of `~/.config/hypr/hyprland.lua`, after other config includes and keybind definitions. Unbinding first prevents an older Alt+Tab definition from competing with this one:
 
 ```lua
 hl.unbind("ALT + TAB")
