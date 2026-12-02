@@ -26,16 +26,19 @@ jobs:
         with:
           scandir: .
           severity: error
-      - name: Validate Noctalia manifest
+      - name: Validate Noctalia manifest and entry API usage
         run: |
+          python tests/test_noctalia_plugin.py
+
           python - <<'PY'
           import pathlib, tomllib
           manifest = tomllib.loads(pathlib.Path("noctalia/minimizewin/plugin.toml").read_text())
           assert manifest["id"] == "devastbit/minimizewin"
           assert manifest["name"] == "Minimized Windows"
-          assert manifest["plugin_api"] >= 24
+          assert manifest["plugin_api"] == 9
           assert len(manifest.get("widget", [])) == 1
           assert len(manifest.get("launcher_provider", [])) == 1
+          assert "jq" in manifest.get("dependencies", [])
           for path in ("noctalia/minimizewin/widget.luau", "noctalia/minimizewin/launcher.luau", "config/hyprbars-light.lua"):
               assert pathlib.Path(path).is_file()
           print("Noctalia plugin manifest and entry files are present.")
