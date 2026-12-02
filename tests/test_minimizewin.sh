@@ -12,7 +12,7 @@ if [[ "$1" == "-j" && "$2" == "activewindow" ]]; then
 elif [[ "$1" == "-j" && "$2" == "monitors" ]]; then
   printf '%s\n' '[{"id":0,"name":"DP-1","x":0,"y":0}]'
 elif [[ "$1" == "-j" && "$2" == "clients" ]]; then
-  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":0,"floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","stableId":"1002","monitor":0,"floating":true,"at":[30,40],"size":[900,700]}]'
+  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","stableId":"1001","monitor":0,"floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","stableId":"1002","monitor":0,"floating":true,"at":[30,40],"size":[900,700]}]'
 elif [[ "$1" == "reload" ]]; then
   printf '%s\n' 'ok'
 elif [[ "$1" == "dispatch" ]]; then
