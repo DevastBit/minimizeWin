@@ -28,7 +28,7 @@ cat >"$TMP/bin/grim" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$1" == "-T" && "$3" == "-s" && "$4" == "0.25" ]] || exit 2
-printf '%s\\n' "$*" >>"$MOCK_GRIM_LOG"
+printf '%s\n' "$*" >>"$MOCK_GRIM_LOG"
 output="${@: -1}"
 mkdir -p "$(dirname "$output")"
 printf 'mock-thumbnail' >"$output"
