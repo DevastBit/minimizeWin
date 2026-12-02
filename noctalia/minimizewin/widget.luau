@@ -13,9 +13,13 @@ local function helperCommand(...)
 end
 
 local function openSwitcher()
-    -- Use the native plugin runtime API instead of spawning the noctalia CLI.
-    -- This avoids an IPC subprocess round-trip and works on Noctalia 5.0.1+.
-    noctalia.togglePanel("devastbit/minimizewin:switcher")
+    -- togglePanel() requires plugin_api 25; this plugin intentionally targets
+    -- API 13. Use the stable Noctalia IPC command supported by that API range.
+    noctalia.runAsync("noctalia msg panel-open devastbit/minimizewin:switcher", function(result)
+        if result.exitCode ~= 0 then
+            noctalia.notify("MinimizeWin", result.stderr or "Could not open the switcher panel")
+        end
+    end)
 end
 
 local function render()
