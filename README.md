@@ -25,8 +25,10 @@ hyprpm enable hyprbars
 ## Install
 ```bash
 ./install.sh
+./install.sh install-noctalia
+noctalia msg plugins enable devastbit/minimizewin
 ```
-Installs `~/.local/bin/minimizewin`.
+The first command installs `~/.local/bin/minimizewin`. The second installs the Noctalia plugin under `$XDG_DATA_HOME/noctalia/plugins/minimizewin` (default: `~/.local/share/noctalia/plugins/minimizewin`); the third enables it. Then add **Minimized Windows** from Noctalia's Add Widget picker.
 
 Load `config/hyprbars.lua` (dark preset) or `config/hyprbars-light.lua` (light preset) after the Hyprland Lua API and hyprbars plugin are available. Use one preset at a time. Both provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
@@ -48,7 +50,7 @@ minimizewin list --json
 ```
 
 ## Noctalia
-Add the repository's `noctalia` directory as a local source, then enable the plugin:
+Alternatively, instead of `install-noctalia`, register the repository's `noctalia` directory as a local plugin source:
 ```bash
 noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
 noctalia msg plugins enable devastbit/minimizewin
