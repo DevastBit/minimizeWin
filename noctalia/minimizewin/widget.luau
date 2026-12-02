@@ -18,7 +18,6 @@ local function render()
                     text = title,
                     tooltip = title .. " — click to restore",
                     variant = "ghost",
-                    controlSize = "sm",
                     onClick = function() restoreAddress(address) end,
                 }))
             end
@@ -28,7 +27,6 @@ local function render()
         glyph = "refresh",
         tooltip = "Refresh minimized windows",
         variant = "ghost",
-        controlSize = "sm",
         onClick = "refresh",
     }))
     barWidget.render(container({ gap = 4, align = "center" }, children))
