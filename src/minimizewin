@@ -69,9 +69,11 @@ list_minimized() {
     shopt -s nullglob
     local files=("$STATE_DIR"/*.json)
     if [[ "${1:-}" == "--json" ]]; then
+      if (("${#files[@]}" == 0)); then printf '[]\n'; return 0; fi
+      clients="$(hyprctl -j clients)"
       for file in "${files[@]}"; do
         address="$(jq -r '.address // empty' "$file")"
-        if [[ -n "$address" ]] && client_exists "$address"; then entries="$(jq --slurpfile item "$file" '. + $item' <<<"$entries")"; else rm -f "$file"; fi
+        if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then entries="$(jq --slurpfile item "$file" '. + $item' <<<"$entries")"; else rm -f "$file"; fi
       done
       jq -c 'sort_by(.minimized_at)' <<<"$entries"; return 0
     fi
