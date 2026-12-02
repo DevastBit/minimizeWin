@@ -16,7 +16,8 @@ hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold 
 hl.bind("SUPER + M", hl.dsp.exec_cmd(helper .. " minimize-active"))
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(helper .. " restore"))
 hl.bind("SUPER + SHIFT + CTRL + M", hl.dsp.exec_cmd(helper .. " restore-all"))
-hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("noctalia msg panel-toggle devastbit/minimizewin:switcher"))
+-- Open (do not toggle closed) the plugin panel from the keyboard shortcut.
+hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("noctalia msg panel-open devastbit/minimizewin:switcher"))
 
 -- Optional titlebar controls; this preset safely returns when Hyprbars is absent.
 pcall(require, (os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")) .. "/hypr/minimizewin-hyprbars")
