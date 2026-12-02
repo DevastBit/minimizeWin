@@ -10,7 +10,7 @@ set -euo pipefail
 if [[ "$1" == "-j" && "$2" == "activewindow" ]]; then
   printf '%s\n' '{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":"DP-1","floating":false,"at":[10,20],"size":[800,600]}'
 elif [[ "$1" == "-j" && "$2" == "clients" ]]; then
-  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":"DP-1","floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":4,"name":"4"},"title":"Browser","class":"browser","monitor":"DP-1","floating":true,"at":[30,40],"size":[900,700]}]'
+  printf '%s\n' '[{"address":"0xaaa","workspace":{"id":3,"name":"3"},"title":"Editor","class":"editor","monitor":"DP-1","floating":false,"at":[10,20],"size":[800,600]},{"address":"0xbbb","workspace":{"id":-1337,"name":"name:dev"},"title":"Browser","class":"browser","monitor":"DP-1","floating":true,"at":[30,40],"size":[900,700]}]'
 elif [[ "$1" == "dispatch" ]]; then
   printf '%s\n' "$*" >>"$MOCK_HYPRCTL_LOG"
   printf 'ok\n'
@@ -40,7 +40,7 @@ fi
 "$ROOT/src/minimizewin" restore-all
 grep -q 'movetoworkspacesilent special:minimized,address:0xaaa' "$MOCK_HYPRCTL_LOG"
 grep -q 'movetoworkspace 3,address:0xaaa' "$MOCK_HYPRCTL_LOG"
-grep -q 'movetoworkspace 4,address:0xbbb' "$MOCK_HYPRCTL_LOG"
+grep -q 'movetoworkspace -1337,address:0xbbb' "$MOCK_HYPRCTL_LOG"
 test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 
 "$ROOT/install.sh" install
