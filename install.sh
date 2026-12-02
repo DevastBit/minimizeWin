@@ -126,11 +126,13 @@ rollback_on_exit() {
 trap 'rollback_on_exit "$?"' EXIT
 
 install() {
+  local existing=0
   need bash; need jq; need hyprctl; need python; need noctalia
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
   if [[ -f "$INSTALL_STATE/status" ]]; then
+    existing=1
     [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" && -d "$PLUGIN_DIR" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
   else
     [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
