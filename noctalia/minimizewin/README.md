@@ -21,8 +21,9 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 
 ## Use
 
-- The bar widget shows the number of minimized windows.
-- Click the widget to restore the latest minimized window.
+- Each minimized window appears as an individual compact title button in the bar.
+- Click a window button to restore that exact window.
+- Use the refresh button to update the list.
 - Open the Noctalia launcher and type `/mw`.
 - Select a result to restore that exact window to its original workspace.
 
