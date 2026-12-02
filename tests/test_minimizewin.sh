@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
@@ -31,5 +31,5 @@ export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
 grep -q 'movetoworkspacesilent special:minimized,address:0xaaa' "$MOCK_HYPRCTL_LOG"
 grep -q 'movetoworkspace 3,address:0xaaa' "$MOCK_HYPRCTL_LOG"
 grep -q 'movetoworkspace 4,address:0xbbb' "$MOCK_HYPRCTL_LOG"
-test -z "$("$ROOT/src/minimizewin" list --json | jq -r 'length')"
+test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 printf 'minimizeWin helper tests passed.\n'
