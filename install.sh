@@ -88,6 +88,7 @@ install() {
     atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
     atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
     atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+    rm -rf -- "$PLUGIN_DIR"
     mkdir -p "$PLUGIN_DIR"
     cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
     install_hypr_import
