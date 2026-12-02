@@ -12,18 +12,24 @@ with_lock() { if command -v flock >/dev/null 2>&1; then exec 9>"$LOCK_FILE"; flo
 client_exists() { hyprctl -j clients | jq -e --arg address "$1" 'any(.[]; .address == $address)' >/dev/null; }
 client_exists_in() { jq -e --arg address "$2" 'any(.[]; .address == $address)' <<<"$1" >/dev/null; }
 minimize_address() {
-    local address="$1" window workspace_id workspace_name file tmp
+    local address="$1" window workspace_id workspace_name file tmp monitor_id monitor monitor_x monitor_y at_local
     [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\n' "$address" >&2; return 2; }
     window="$(hyprctl -j clients | jq -ce --arg address "$address" '.[] | select(.address == $address)')" || { printf 'Window %s no longer exists.\n' "$address" >&2; return 1; }
     workspace_id="$(jq -r '.workspace.id // empty' <<<"$window")"
     workspace_name="$(jq -r '.workspace.name // empty' <<<"$window")"
     if [[ ! "$workspace_id" =~ ^-?[1-9][0-9]*$ || "$workspace_name" == special:* ]]; then printf 'Cannot minimize a window without a normal workspace.\n' >&2; return 1; fi
     file="$(state_path "$address")"; tmp="$file.tmp.$$"
+    monitor_id="$(jq -r '.monitor // -1' <<<"$window")"
+    monitor="$(hyprctl -j monitors | jq -ce --argjson id "$monitor_id" '.[] | select(.id == $id)')" || { printf 'Could not resolve the window monitor.\n' >&2; return 1; }
+    monitor_x="$(jq -r '.x' <<<"$monitor")"
+    monitor_y="$(jq -r '.y' <<<"$monitor")"
+    at_local="$(jq -c --argjson mx "$monitor_x" --argjson my "$monitor_y" '.at as $p | [($p[0] - $mx), ($p[1] - $my)]' <<<"$window")"
     jq -n --arg address "$address" --argjson workspace_id "$workspace_id" --arg workspace_name "$workspace_name" \
-      --arg monitor "$(jq -r '.monitor // ""' <<<"$window")" --arg title "$(jq -r '.title // ""' <<<"$window")" \
+      --arg monitor "$(jq -r '.name' <<<"$monitor")" --arg title "$(jq -r '.title // ""' <<<"$window")" \
       --arg class "$(jq -r '.class // ""' <<<"$window")" --argjson floating "$(jq -r '.floating // false' <<<"$window")" \
-      --argjson at "$(jq -c '.at // [0,0]' <<<"$window")" --argjson size "$(jq -c '.size // [0,0]' <<<"$window")" \
-      '{address:$address,workspace_id:$workspace_id,workspace_name:$workspace_name,monitor:$monitor,title:$title,class:$class,floating:$floating,at:$at,size:$size,minimized_at:(now|todate)}' >"$tmp"
+      --argjson at "$(jq -c '.at // [0,0]' <<<"$window")" --argjson at_local "$at_local" \
+      --argjson monitor_origin "[$monitor_x,$monitor_y]" --argjson size "$(jq -c '.size // [0,0]' <<<"$window")" \
+      '{address:$address,workspace_id:$workspace_id,workspace_name:$workspace_name,monitor:$monitor,monitor_origin:$monitor_origin,title:$title,class:$class,floating:$floating,at:$at,at_local:$at_local,size:$size,minimized_at:(now|todate)}' >"$tmp"
     mv -f "$tmp" "$file"
     if ! hyprctl dispatch "hl.dsp.window.move({ workspace = \"$SPECIAL_WORKSPACE\", window = \"address:$address\", follow = false })"; then rm -f "$file"; printf 'Hyprland refused to move the window.\n' >&2; return 1; fi
     printf 'Minimized: %s (%s)\n' "$address" "$(jq -r '.title' "$file")"
@@ -42,23 +48,42 @@ restore_one() {
     workspace="$(jq -r '.workspace_id // empty' "$file")"
     if [[ ! "$workspace" =~ ^-?[1-9][0-9]*$ ]]; then rm -f "$file"; printf 'Invalid saved workspace; cleared stale state.\n' >&2; return 1; fi
     if ! client_exists "$address"; then rm -f "$file"; printf 'Window %s no longer exists; cleared stale state.\n' "$address" >&2; return 1; fi
-    hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", window = \"address:$address\", follow = true })"
-    # Tiled windows are positioned by the active layout. Restore geometry only
-    # for windows that were floating when minimized.
+    if ! hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", window = \"address:$address\", follow = true })"; then
+        printf 'Hyprland refused to restore the window to workspace %s.\n' "$workspace" >&2
+        return 1
+    fi
+
+    # Let Hyprland finish attaching the client to its destination workspace
+    # before applying floating geometry. at[] from clients is global; store
+    # monitor-local coordinates so a moved/repositioned monitor is handled.
     if [[ "$(jq -r '.floating // false' "$file")" == "true" ]]; then
-        local x y width height
-        IFS=' ' read -r x y <<<"$(jq -r '.at | "\(.[0]) \(.[1])"' "$file")"
+        sleep 0.12
+        local client monitor_id monitor_x monitor_y x y width height
+        client="$(hyprctl -j clients | jq -ce --arg address "$address" '.[] | select(.address == $address)')" || {
+            printf 'Window disappeared while restoring.\n' >&2
+            return 1
+        }
+        monitor_id="$(jq -r '.monitor // -1' <<<"$client")"
+        local monitor
+        monitor="$(hyprctl -j monitors | jq -ce --argjson id "$monitor_id" '.[] | select(.id == $id)')" || monitor=""
+        if [[ -n "$monitor" && "$(jq -e 'has("at_local")' "$file" >/dev/null 2>&1; echo $?)" == "0" ]]; then
+            monitor_x="$(jq -r '.x' <<<"$monitor")"
+            monitor_y="$(jq -r '.y' <<<"$monitor")"
+            IFS=' ' read -r x y <<<"$(jq -r --argjson mx "$monitor_x" --argjson my "$monitor_y" '.at_local | "\(.[0] + $mx) \(.[1] + $my)"' "$file")"
+        else
+            IFS=' ' read -r x y <<<"$(jq -r '.at | "\(.[0]) \(.[1])"' "$file")"
+        fi
         IFS=' ' read -r width height <<<"$(jq -r '.size | "\(.[0]) \(.[1])"' "$file")"
         if [[ "$x" =~ ^-?[0-9]+([.][0-9]+)?$ && "$y" =~ ^-?[0-9]+([.][0-9]+)?$ &&
               "$width" =~ ^[0-9]+([.][0-9]+)?$ && "$height" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-            hyprctl dispatch "hl.dsp.window.move({ window = \"address:$address\", x = $x, y = $y, relative = false })"
             hyprctl dispatch "hl.dsp.window.resize({ window = \"address:$address\", x = $width, y = $height, relative = false })"
+            hyprctl dispatch "hl.dsp.window.move({ window = \"address:$address\", x = $x, y = $y, relative = false })"
         else
             printf 'Saved geometry is invalid; restored window without geometry adjustment.\n' >&2
         fi
     fi
     rm -f "$file"
-    printf 'Restored: %s (workspace %s, original geometry)\n' "$address" "$workspace"
+    printf 'Restored: %s (workspace %s, saved floating geometry)\n' "$address" "$workspace"
 }
 restore_latest() {
     local file address
