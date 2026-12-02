@@ -115,6 +115,7 @@ install() {
     [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
     [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
     [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
+    [[ ! -e "$HELPER" ]] || die "$HELPER already exists without an installation marker; move it aside first."
   fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   save_noctalia_settings
@@ -166,7 +167,9 @@ uninstall() {
     noctalia msg config-reload >/dev/null 2>&1 || true
     restore_noctalia_settings
   fi
-  rm -rf -- "$STATE_HOME/minimizewin"
+  rm -rf -- "$INSTALL_STATE"
+  rm -f -- "$STATE_HOME/minimizewin/.lock"
+  rmdir --ignore-fail-on-non-empty "$STATE_HOME/minimizewin" 2>/dev/null || true
   printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
   hyprctl reload >/dev/null 2>&1 || true
   printf '%s\n' 'Hyprland configuration reloaded.'
