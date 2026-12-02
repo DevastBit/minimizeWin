@@ -24,23 +24,21 @@ minimize_address() {
     monitor_x="$(jq -r '.x' <<<"$monitor")"
     monitor_y="$(jq -r '.y' <<<"$monitor")"
     at_local="$(jq -c --argjson mx "$monitor_x" --argjson my "$monitor_y" '.at as $p | [($p[0] - $mx), ($p[1] - $my)]' <<<"$window")"
-    # Capture before moving: grim cannot capture a surface after it is parked
-    # on the hidden special workspace.
-    local thumbnail="" thumb_dir geometry capture_x capture_y capture_w capture_h
-    if command -v grim >/dev/null 2>&1; then
+    # Capture the actual toplevel through ext-image-copy-capture.
+    # grim -T uses Hyprland's stableId and avoids output-region cropping,
+    # so overlapping windows cannot contaminate the thumbnail. It is optional:
+    # without grim (or without a compositor-provided stableId), the panel uses
+    # its application-icon placeholder.
+    local thumbnail="" thumb_dir stable_id
+    stable_id="$(jq -r '.stableId // empty' <<<"$window")"
+    if command -v grim >/dev/null 2>&1 && [[ -n "$stable_id" && "$stable_id" != "null" ]]; then
       thumb_dir="$STATE_DIR/thumbnails"
       mkdir -p "$thumb_dir"
       thumbnail="$thumb_dir/${address#0x}.png"
-      capture_x="$(jq -r '.at[0] | floor' <<<"$window")"
-      capture_y="$(jq -r '.at[1] | floor' <<<"$window")"
-      capture_w="$(jq -r '.size[0] | floor' <<<"$window")"
-      capture_h="$(jq -r '.size[1] | floor' <<<"$window")"
-      geometry="${capture_x},${capture_y} ${capture_w}x${capture_h}"
-      if (( capture_w > 0 && capture_h > 0 )); then
-        grim -s 0.25 -g "$geometry" "$thumbnail" >/dev/null 2>&1 || { thumbnail=""; rm -f "$thumb_dir/${address#0x}.png"; }
-      else
+      grim -T "$stable_id" -s 0.25 "$thumbnail" >/dev/null 2>&1 || {
         thumbnail=""
-      fi
+        rm -f "$thumb_dir/${address#0x}.png"
+      }
     fi
     jq -n --arg address "$address" --argjson workspace_id "$workspace_id" --arg workspace_name "$workspace_name" \
       --arg monitor "$(jq -r '.name' <<<"$monitor")" --arg title "$(jq -r '.title // ""' <<<"$window")" \
