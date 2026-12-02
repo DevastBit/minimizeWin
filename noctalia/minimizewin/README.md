@@ -38,12 +38,12 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration. Remove a manually installed copy with `./install.sh uninstall-noctalia`.
 
 
-## Workspace-scoped Alt+Tab
+## Workspace-scoped Alt+Tab picker
 
-The `/mw` provider lists normal and minimized windows on the active workspace only. Selecting a minimized entry restores it; selecting a normal entry focuses it. Bind it in `~/.config/hypr/hyprland.lua`:
+The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized entry restores it to its original workspace and floating geometry. Replace any previous Alt+Tab binding with this direct dispatcher binding:
 
 ```lua
-hl.bind("ALT + TAB", function()
-    hl.exec_cmd("noctalia msg panel-toggle launcher /mw")
-end)
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
 ```
+
+Select a result and press Enter. The helper's windows are kept in a special workspace, so Noctalia's native workspace-only switcher cannot include them.
