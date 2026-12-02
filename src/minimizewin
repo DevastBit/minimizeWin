@@ -37,7 +37,7 @@ minimize_address() {
       capture_h="$(jq -r '.size[1] | floor' <<<"$window")"
       geometry="${capture_x},${capture_y} ${capture_w}x${capture_h}"
       if (( capture_w > 0 && capture_h > 0 )); then
-        grim -g "$geometry" "$thumbnail" >/dev/null 2>&1 || { thumbnail=""; rm -f "$thumb_dir/${address#0x}.png"; }
+        grim -s 0.25 -g "$geometry" "$thumbnail" >/dev/null 2>&1 || { thumbnail=""; rm -f "$thumb_dir/${address#0x}.png"; }
       else
         thumbnail=""
       fi
