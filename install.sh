@@ -11,8 +11,8 @@ case "${1:-install}" in
   mkdir -p "$(dirname "$DEST")"
   install -m 0755 "$ROOT/src/minimizewin" "$DEST"
   printf 'Installed helper: %s\n' "$DEST"
-  printf 'bind = SUPER SHIFT, M, exec, %s restore\n' "$DEST"
-  printf 'bind = SUPER SHIFT CTRL, M, exec, %s restore-all\n' "$DEST"
+  printf 'Lua keybind helper path: %s\n' "$DEST"
+  printf 'Add hl.dsp.exec_cmd(...) keybindings from README.md at the end of hyprland.lua.\n'
   printf 'Dark titlebar preset: %s/config/hyprbars.lua\n' "$ROOT"
   printf 'Light titlebar preset: %s/config/hyprbars-light.lua\n' "$ROOT"
   printf 'Optional Noctalia install: %s install-noctalia\n' "$0"
