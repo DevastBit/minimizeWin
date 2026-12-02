@@ -172,8 +172,10 @@ install() {
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
   if [[ -f "$INSTALL_STATE/status" ]]; then
+    # A previous uninstall may have removed managed files but failed while
+    # restoring Noctalia settings. The installer owns these paths once the
+    # status marker exists, so allow install to repair an incomplete state.
     existing=1
-    [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" && -d "$PLUGIN_DIR" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
   fi
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
