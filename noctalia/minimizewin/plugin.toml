@@ -1,6 +1,6 @@
 id = "devastbit/minimizewin"
 name = "Minimized Windows"
-version = "1.0.2"
+version = "1.0.3"
 author = "DevastBit"
 description = "Restore minimized Hyprland windows from the Noctalia bar or launcher."
 license = "MIT"
