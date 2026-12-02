@@ -57,7 +57,8 @@ function refresh()
         busy = false
         if result.exitCode ~= 0 then
             entries = {}
-            barWidget.render(ui.row({ gap = 4, align = "center" }, {
+            local container = barWidget.isVertical() and ui.column or ui.row
+            barWidget.render(container({ gap = 4, align = "center" }, {
                 ui.glyph({ name = "alert-circle", size = 14 }),
                 ui.label({ text = "MinimizeWin helper unavailable" }),
                 ui.button({ glyph = "refresh", tooltip = "Retry", variant = "ghost", onClick = function() refresh() end }),
