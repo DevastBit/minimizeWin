@@ -59,13 +59,12 @@ render = function()
                     height = 148,
                     fit = "contain",
                     radius = 8,
-                    tooltip = title,
                 }))
             else
                 table.insert(children, ui.box({
                     width = 260,
                     height = 148,
-                    fill = "surface_container",
+                    fill = "surface",
                     radius = 8,
                 }, {
                     ui.glyph({ name = "app-window", size = 46, color = "on_surface_variant" }),
@@ -90,8 +89,8 @@ render = function()
                 width = 276,
                 padding = 8,
                 gap = 6,
-                fill = index == selected and "surface_container_high" or "surface_container",
-                border = index == selected and "primary" or "outline_variant",
+                fill = index == selected and "surface_variant" or "surface",
+                border = index == selected and "primary" or "outline",
                 borderWidth = index == selected and 2 or 1,
                 radius = 12,
                 onClick = function() restore(address) end,
@@ -101,7 +100,6 @@ render = function()
                         render()
                     end
                 end,
-                tooltip = title .. " — click or press Enter to restore",
             }, children))
             if #row == columns then
                 table.insert(rows, ui.row({ gap = 12, align = "start" }, row))
