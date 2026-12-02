@@ -46,4 +46,4 @@ hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
 hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
 ~~~
 
-Hold Alt and tap Tab to cycle; release Alt to activate. The /mw provider remains available as a separate way to locate and restore one of MinimizeWin's parked windows. Since those windows live in special:minimized, the native current-workspace switcher does not list them. The main repository README documents the restore and restore-all shortcuts.
+Hold Alt and tap Tab to cycle; release Alt to activate. The /mw provider remains available as a separate way to locate and restore one of MinimizeWin's parked windows. Since those windows live in `special:minimized`, an unmodified Noctalia native switcher does not list them. To include them in native Alt+Tab while retaining active-workspace filtering, apply the Noctalia core patch and rebuild Noctalia as documented in the main repository README. Until then, use the widget or `/mw` launcher provider to restore them.
