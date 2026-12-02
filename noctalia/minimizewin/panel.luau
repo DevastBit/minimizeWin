@@ -125,10 +125,10 @@ render = function()
             ui.label({ text = "Windows you minimize will appear here.", color = "on_surface_variant" }),
         })
     else
-        content = ui.scroll({ fill = true, gap = 12 }, rows)
+        content = ui.scroll({ flexGrow = 1, gap = 12 }, rows)
     end
 
-    panel.render(ui.column({ gap = 12, padding = 16, fill = true }, {
+    panel.render(ui.column({ gap = 12, padding = 16, flexGrow = 1 }, {
         ui.row({ align = "center", justify = "space_between" }, {
             ui.column({ gap = 2 }, {
                 ui.label({ text = "Minimized Windows", fontSize = 18, fontWeight = "bold" }),
