@@ -11,12 +11,11 @@ local function render()
         for _, entry in ipairs(entries) do
             local address = tostring(entry.address or "")
             local title = tostring(entry.title or entry.class or "Window")
-            local shortTitle = string.sub(title, 1, 20)
             if address ~= "" then
                 table.insert(children, ui.button({
                     key = address,
                     glyph = "app-window",
-                    text = shortTitle,
+                    text = title,
                     tooltip = title .. " — click to restore",
                     variant = "ghost",
                     controlSize = "sm",
