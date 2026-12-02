@@ -27,7 +27,7 @@ hyprpm enable hyprbars
 ```
 Installs `~/.local/bin/minimizewin`.
 
-Load `config/hyprbars.lua` after the Hyprland Lua API and hyprbars plugin are available. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
+Load `config/hyprbars.lua` (dark preset) or `config/hyprbars-light.lua` (light preset) after the Hyprland Lua API and hyprbars plugin are available. Use one preset at a time. Both provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
 ## Keybinds
 ```ini
@@ -65,6 +65,6 @@ Live compositor testing requires a running Hyprland 0.57.x session with a matchi
 
 ## Layout
 - `src/minimizewin`: CLI and state management.
-- `config/hyprbars.lua`: titlebar controls.
+- `config/hyprbars.lua` / `config/hyprbars-light.lua`: dark and light titlebar presets.
 - `noctalia/minimizewin`: Noctalia widget and launcher provider.
 - `install.sh`: installer/uninstaller.
