@@ -20,8 +20,9 @@ jobs:
       - name: Run helper tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq
+          sudo apt-get install -y jq lua5.4
           bash tests/test_minimizewin.sh
+          for file in config/*.lua noctalia/minimizewin/*.luau; do luac5.4 -p "$file"; done
       - name: Check shell style
         uses: ludeeus/action-shellcheck@master
         with:
