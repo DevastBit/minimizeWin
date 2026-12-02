@@ -55,7 +55,7 @@ end)
 Keep the repository at that path, or update the `require()` path if you move it. Both presets provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
 ## Keybinds
-Add these bindings to `~/.config/hypr/hyprland.lua`:
+Add these bindings at the **very end** of `~/.config/hypr/hyprland.lua`, after all other config includes and keybind definitions:
 
 ```lua
 local minimizeWin = (os.getenv("HOME") or "") .. "/.local/bin/minimizewin"
@@ -72,7 +72,7 @@ hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
 
 ## Alt+Tab workspace picker
 
-Use the Noctalia `/mw` provider so the list includes normal windows and MinimizeWin windows saved from the active workspace. Windows saved from other workspaces are excluded. Selecting a minimized window restores its saved workspace and original floating geometry.
+Use the Noctalia `/mw` provider so the list includes normal windows and MinimizeWin windows saved from the active workspace. Windows saved from other workspaces are excluded. Selecting a minimized floating window restores its saved workspace, monitor-relative position and size. Tiled windows return to the saved workspace, but their exact tile slot is chosen again by Hyprland's active layout; Hyprland does not expose a generic way to preserve a tiled node after moving it to another workspace.
 
 The binding above is installed in the Keybinds block. The `hl.unbind()` calls remove older definitions first, which is important when another config layer (such as a desktop preset) already registered the same shortcut.
 
