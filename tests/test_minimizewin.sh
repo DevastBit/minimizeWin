@@ -25,6 +25,14 @@ export XDG_STATE_HOME="$TMP/state"
 export MOCK_HYPRCTL_LOG="$TMP/dispatch.log"
 "$ROOT/src/minimizewin" minimize-active
 "$ROOT/src/minimizewin" minimize 0xbbb
+if "$ROOT/src/minimizewin" minimize "../../bad"; then
+  printf 'Invalid address was accepted by minimize.\\n' >&2
+  exit 1
+fi
+if "$ROOT/src/minimizewin" restore "not-an-address"; then
+  printf 'Invalid address was accepted by restore.\\n' >&2
+  exit 1
+fi
 "$ROOT/src/minimizewin" list --json | jq -e 'length == 2 and any(.[]; .address == "0xaaa" and .workspace_id == 3 and .title == "Editor")' >/dev/null
 "$ROOT/src/minimizewin" restore 0xaaa
 "$ROOT/src/minimizewin" restore-all
