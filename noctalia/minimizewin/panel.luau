@@ -61,11 +61,13 @@ render = function()
                     radius = 8,
                 }))
             else
-                table.insert(children, ui.box({
+                table.insert(children, ui.column({
                     width = 260,
                     height = 148,
                     fill = "surface",
                     radius = 8,
+                    align = "center",
+                    justify = "center",
                 }, {
                     ui.glyph({ name = "app-window", size = 46, color = "on_surface_variant" }),
                 }))
