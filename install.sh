@@ -174,11 +174,6 @@ install() {
   if [[ -f "$INSTALL_STATE/status" ]]; then
     existing=1
     [[ -f "$HYPR_MODULE_FILE" && -f "$NOCTALIA_CONFIG" && -f "$HYPRBARS_MODULE" && -d "$PLUGIN_DIR" ]] || die 'Existing installation is incomplete; run uninstall before reinstalling.'
-  else
-    [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
-    [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
-    [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
-    [[ ! -e "$HELPER" ]] || die "$HELPER already exists without an installation marker; move it aside first."
   fi
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
