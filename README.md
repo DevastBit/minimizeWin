@@ -52,7 +52,7 @@ Add the repository's `noctalia` directory as a local source, then enable the plu
 noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
 noctalia msg plugins enable devastbit/minimizewin
 ```
-Add **Minimized Windows** to a Noctalia bar. Clicking restores the latest minimized window. In the launcher, type `/mw` and select a result to restore that specific window. Install the helper first; the plugin does not alter system configuration.
+Add **Minimized Windows** to a Noctalia bar. Each minimized window appears as its own compact, clickable title chip; selecting one restores that exact window. The widget also has a refresh control. In the launcher, type `/mw` and select a result to restore a window. Install the helper first; the plugin does not alter system configuration.
 
 ## Uninstall
 ```bash
