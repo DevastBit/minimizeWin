@@ -43,7 +43,7 @@ jobs:
           assert len(manifest.get("panel", [])) == 1
           assert manifest["panel"][0]["entry"] == "panel.luau"
           assert "jq" in manifest.get("dependencies", [])
-          assert "grim" in manifest.get("dependencies", [])
+          assert "grim" not in manifest.get("dependencies", [])
           for path in ("noctalia/minimizewin/widget.luau", "noctalia/minimizewin/launcher.luau", "noctalia/minimizewin/panel.luau", "config/hyprbars-light.lua"):
               assert pathlib.Path(path).is_file()
           print("Noctalia plugin manifest and entry files are present.")
