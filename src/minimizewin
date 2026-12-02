@@ -10,6 +10,7 @@ mkdir -p "$STATE_DIR"
 state_path() { printf '%s/%s.json' "$STATE_DIR" "$(printf '%s' "$1" | tr -cd '[:alnum:]')"; }
 with_lock() { if command -v flock >/dev/null 2>&1; then exec 9>"$LOCK_FILE"; flock -x 9; fi; }
 client_exists() { hyprctl -j clients | jq -e --arg address "$1" 'any(.[]; .address == $address)' >/dev/null; }
+client_exists_in() { jq -e --arg address "$2" 'any(.[]; .address == $address)' <<<"$1" >/dev/null; }
 minimize_address() {
     local address="$1" window workspace_id workspace_name file tmp
     window="$(hyprctl -j clients | jq -ce --arg address "$address" '.[] | select(.address == $address)')" || { printf 'Window %s no longer exists.\n' "$address" >&2; return 1; }
@@ -64,7 +65,7 @@ restore_all() {
     return "$failed"
 }
 list_minimized() {
-    local file address entries='[]'
+    local file address entries='[]' clients
     shopt -s nullglob
     local files=("$STATE_DIR"/*.json)
     if [[ "${1:-}" == "--json" ]]; then
@@ -75,9 +76,10 @@ list_minimized() {
       jq -c 'sort_by(.minimized_at)' <<<"$entries"; return 0
     fi
     if (("${#files[@]}" == 0)); then printf 'No minimized windows are recorded.\n'; return 0; fi
+    clients="$(hyprctl -j clients)"
     for file in "${files[@]}"; do
       address="$(jq -r '.address // empty' "$file")"
-      if [[ -n "$address" ]] && client_exists "$address"; then jq -r '"\(.address) | \(.class) | \(.title) | workspace \(.workspace_name)"' "$file"; else rm -f "$file"; fi
+      if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then jq -r '"\(.address) | \(.class) | \(.title) | workspace \(.workspace_name)"' "$file"; else rm -f "$file"; fi
     done
 }
 usage() { printf 'Usage: minimizewin {minimize-active|minimize ADDRESS|restore [ADDRESS]|restore-all|list [--json]}\n'; }
