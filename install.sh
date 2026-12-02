@@ -106,24 +106,25 @@ PY
 
 INSTALL_ROLLBACK=0
 rollback_on_exit() {
-  local status="$1"
-  if (( INSTALL_ROLLBACK != 1 || status == 0 )); then return 0; fi
-  trap - EXIT
-  printf 'minimizeWin: installation failed (exit %s); reverting managed changes.\n' "$status" >&2
-  if [[ ! -f "$INSTALL_STATE/plugin-was-enabled" ]]; then
-    noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
+  local status=$?
+  if [[ "$INSTALL_ROLLBACK" == "1" && "$status" -ne 0 ]]; then
+    trap - EXIT
+    printf 'minimizeWin: installation failed (exit %s); reverting managed changes.\n' "$status" >&2
+    if [[ ! -f "$INSTALL_STATE/plugin-was-enabled" ]]; then
+      noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
+    fi
+    remove_hypr_import >/dev/null 2>&1 || true
+    rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+    rm -rf -- "$PLUGIN_DIR"
+    noctalia msg config-reload >/dev/null 2>&1 || true
+    restore_noctalia_settings >/dev/null 2>&1 || true
+    rm -rf -- "$INSTALL_STATE"
+    rmdir --ignore-fail-on-non-empty "$STATE_HOME/minimizewin" 2>/dev/null || true
+    hyprctl reload >/dev/null 2>&1 || true
+    exit "$status"
   fi
-  remove_hypr_import >/dev/null 2>&1 || true
-  rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
-  rm -rf -- "$PLUGIN_DIR"
-  noctalia msg config-reload >/dev/null 2>&1 || true
-  restore_noctalia_settings >/dev/null 2>&1 || true
-  rm -rf -- "$INSTALL_STATE"
-  rmdir --ignore-fail-on-non-empty "$STATE_HOME/minimizewin" 2>/dev/null || true
-  hyprctl reload >/dev/null 2>&1 || true
-  exit "$status"
 }
-trap 'rollback_on_exit "$?"' EXIT
+trap rollback_on_exit EXIT
 
 install() {
   local existing=0
