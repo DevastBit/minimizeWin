@@ -66,7 +66,7 @@ grep -q 'workspace = "3"' "$MOCK_HYPRCTL_LOG"
 grep -q 'workspace = "-1337"' "$MOCK_HYPRCTL_LOG"
 test "$("$ROOT/src/minimizewin" list --json | jq -r 'length')" = "0"
 
-"$ROOT/install.sh" install
+bash -x "$ROOT/install.sh" install
 test -x "$HOME/.local/bin/minimizewin"
 test -f "$XDG_CONFIG_HOME/hypr/minimizewin.lua"
 test -f "$XDG_CONFIG_HOME/noctalia/minimizewin.toml"
