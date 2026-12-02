@@ -22,6 +22,7 @@ local function render()
             local title = tostring(entry.title or entry.class or "Window")
             if address:match("^0x[%x]+$") then
                 table.insert(children, ui.button({
+                    key = address,
                     glyph = "app-window",
                     text = title,
                     tooltip = title .. " — click to restore",
