@@ -139,6 +139,9 @@ install() {
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
   apply_noctalia_settings
+  if noctalia msg config-get plugins.enabled | jq -e 'index("devastbit/minimizewin") != null' >/dev/null 2>&1; then
+    printf '%s\\n' 'yes' > "$INSTALL_STATE/plugin-was-enabled"
+  fi
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
   printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
   hyprctl reload >/dev/null || die "Hyprland could not reload the managed Lua configuration."
@@ -158,7 +161,7 @@ uninstall() {
     fi
   fi
   if command -v noctalia >/dev/null 2>&1; then
-    [[ ! -f "$INSTALL_STATE/plugin-enabled" ]] || noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
+    if [[ -f "$INSTALL_STATE/plugin-enabled" && ! -f "$INSTALL_STATE/plugin-was-enabled" ]]; then noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true; fi
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
