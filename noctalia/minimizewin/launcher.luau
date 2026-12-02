@@ -1,0 +1,42 @@
+local helper = noctalia.expandPath("~/.local/bin/minimizewin")
+local latestQuery = ""
+local function displayName(entry)
+    local title = entry.title
+    if title == nil or title == "" then title = entry.class or "Unknown window" end
+    return title
+end
+function onQuery(query)
+    latestQuery = query
+    launcher.setResults(query, { { id = "__loading", title = "Searching minimized windows…", glyph = "loader" } })
+    noctalia.runAsync({ helper, "list", "--json" }, function(result)
+        if latestQuery ~= query then return end
+        if result.exitCode ~= 0 then
+            launcher.setResults(query, { { id = "__error", title = "minimizewin helper unavailable", subtitle = result.stderr or "Install the helper first", glyph = "alert-circle" } })
+            return
+        end
+        local ok, entries = pcall(noctalia.json.decode, result.stdout or "[]")
+        if not ok or type(entries) ~= "table" then entries = {} end
+        local results = {}
+        for _, entry in ipairs(entries) do
+            local address = tostring(entry.address or "")
+            if address ~= "" then
+                table.insert(results, {
+                    id = address,
+                    title = displayName(entry),
+                    subtitle = tostring(entry.class or "Application") .. " · workspace " .. tostring(entry.workspace_name or entry.workspace_id or "?"),
+                    glyph = "app-window",
+                })
+            end
+        end
+        if #results == 0 then
+            results = { { id = "__empty", title = "No minimized windows", subtitle = "Minimize a window with its titlebar button", glyph = "check-circle" } }
+        end
+        launcher.setResults(query, results)
+    end)
+end
+function onActivate(id)
+    if id == "__loading" or id == "__error" or id == "__empty" then return end
+    noctalia.runAsync({ helper, "restore", id }, function(result)
+        if result.exitCode ~= 0 then noctalia.notify("MinimizeWin", result.stderr or "Could not restore the selected window") end
+    end)
+end
