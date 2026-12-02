@@ -55,28 +55,42 @@ end)
 Keep the repository at that path, or update the `require()` path if you move it. Both presets provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
 ## Keybinds
-Add these bindings at the **very end** of `~/.config/hypr/hyprland.lua`, after all other config includes and keybind definitions:
 
-```lua
+Use Noctalia's **native window switcher** for the real-thumbnail Alt+Tab experience. It captures actual window previews when the compositor exposes the image-capture protocol; it falls back to an application icon only when a preview cannot be captured. Set the switcher style to compact for the Windows-like horizontal row and enable MRU ordering:
+
+~~~toml
+[shell.window_switcher]
+style = "compact"
+mru = true
+show_caption = true
+show_count = true
+show_app_icon = true
+show_all_outputs = false
+current_workspace_only = true
+~~~
+
+Add these bindings at the **very end** of ~/.config/hypr/hyprland.lua, after all other config includes and keybind definitions:
+
+~~~lua
 local minimizeWin = (os.getenv("HOME") or "") .. "/.local/bin/minimizewin"
 
--- Remove older versions of these bindings before registering replacements.
+hl.unbind("ALT + TAB")
+hl.unbind("ALT + SHIFT + TAB")
 hl.unbind("SUPER + SHIFT + M")
 hl.unbind("SUPER + SHIFT + CTRL + M")
-hl.unbind("ALT + TAB")
 
+-- Hold Alt and press Tab to cycle; release Alt to activate the selected window.
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
+hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+
+-- Restore the most recently minimized window / restore every minimized window.
 hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd(minimizeWin .. " restore"))
 hl.bind("SUPER + SHIFT + CTRL + M", hl.dsp.exec_cmd(minimizeWin .. " restore-all"))
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
-```
+~~~
 
-## Alt+Tab workspace picker
+The native switcher owns keyboard focus while it is open: Tab / Shift+Tab cycles previews, releasing Alt confirms, Enter confirms, and Escape cancels. The current_workspace_only setting keeps the list scoped to the current workspace on the monitor where the switcher opens.
 
-Use the Noctalia `/mw` provider so the list includes normal windows and MinimizeWin windows saved from the active workspace. Windows saved from other workspaces are excluded. Selecting a minimized floating window restores its saved workspace, monitor-relative position and size. Tiled windows return to the saved workspace, but their exact tile slot is chosen again by Hyprland's active layout; Hyprland does not expose a generic way to preserve a tiled node after moving it to another workspace.
-
-The binding above is installed in the Keybinds block. The `hl.unbind()` calls remove older definitions first, which is important when another config layer (such as a desktop preset) already registered the same shortcut.
-
-This opens the workspace-filtered picker; choose a result and press Enter. The Noctalia native workspace-only switcher cannot include windows parked by this helper in the separate `special:minimized` workspace.
+**Important limitation:** MinimizeWin currently parks minimized windows in special:minimized. Noctalia's native workspace-only switcher does not list those parked windows. Use SUPER + SHIFT + CTRL + M to restore all of them, or SUPER + SHIFT + M to restore the most recently minimized one. The Minimized Windows bar widget and /mw launcher provider remain available for restoring a specific parked window.
 
 ## Commands
 ```bash
