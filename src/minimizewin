@@ -13,7 +13,7 @@ client_exists() { hyprctl -j clients | jq -e --arg address "$1" 'any(.[]; .addre
 client_exists_in() { jq -e --arg address "$2" 'any(.[]; .address == $address)' <<<"$1" >/dev/null; }
 minimize_address() {
     local address="$1" window workspace_id workspace_name file tmp
-    [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\\n' "$address" >&2; return 2; }
+    [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\n' "$address" >&2; return 2; }
     window="$(hyprctl -j clients | jq -ce --arg address "$address" '.[] | select(.address == $address)')" || { printf 'Window %s no longer exists.\n' "$address" >&2; return 1; }
     workspace_id="$(jq -r '.workspace.id // empty' <<<"$window")"
     workspace_name="$(jq -r '.workspace.name // empty' <<<"$window")"
@@ -36,7 +36,7 @@ minimize_active() {
 }
 restore_one() {
     local address="$1" file workspace
-    [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\\n' "$address" >&2; return 2; }
+    [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\n' "$address" >&2; return 2; }
     file="$(state_path "$address")"
     [[ -f "$file" ]] || { printf 'No saved state for %s.\n' "$address" >&2; return 1; }
     workspace="$(jq -r '.workspace_id // empty' "$file")"
