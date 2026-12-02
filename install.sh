@@ -15,7 +15,6 @@ NOCTALIA_DIR="$CONFIG_HOME/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
 INSTALL_STATE="$STATE_HOME/minimizewin/installer"
 HELPER="$HOME/.local/bin/minimizewin"
-PLUGIN_SOURCE="minimizewin-local"
 BEGIN_MARKER="-- >>> minimizeWin managed import >>>"
 END_MARKER="-- <<< minimizeWin managed import <<<"
 
@@ -101,6 +100,7 @@ install() {
   printf '%s\n' 'installed' > "$INSTALL_STATE/status"
   noctalia msg config-reload >/dev/null
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
+  printf "%s\\n" "yes" > "$INSTALL_STATE/plugin-enabled"
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
     printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
@@ -122,8 +122,7 @@ uninstall() {
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
-  rm -rf -- "$INSTALL_STATE"
-  rmdir --ignore-fail-on-non-empty "$(dirname "$INSTALL_STATE")" 2>/dev/null || true
+  rm -rf -- "$STATE_HOME/minimizewin"
   printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
   printf '%s\n' 'Reload Hyprland with: hyprctl reload'
 }
