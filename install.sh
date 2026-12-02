@@ -103,6 +103,28 @@ os.replace(tmp, path)
 PY
 }
 
+
+INSTALL_ROLLBACK=0
+rollback_on_exit() {
+  local status="$1"
+  if (( INSTALL_ROLLBACK != 1 || status == 0 )); then return 0; fi
+  trap - EXIT
+  printf 'minimizeWin: installation failed (exit %s); reverting managed changes.\n' "$status" >&2
+  if [[ ! -f "$INSTALL_STATE/plugin-was-enabled" ]]; then
+    noctalia msg plugins disable devastbit/minimizewin >/dev/null 2>&1 || true
+  fi
+  remove_hypr_import >/dev/null 2>&1 || true
+  rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+  rm -rf -- "$PLUGIN_DIR"
+  noctalia msg config-reload >/dev/null 2>&1 || true
+  restore_noctalia_settings >/dev/null 2>&1 || true
+  rm -rf -- "$INSTALL_STATE"
+  rmdir --ignore-fail-on-non-empty "$STATE_HOME/minimizewin" 2>/dev/null || true
+  hyprctl reload >/dev/null 2>&1 || true
+  exit "$status"
+}
+trap 'rollback_on_exit "$?"' EXIT
+
 install() {
   need bash; need jq; need hyprctl; need python; need noctalia
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
@@ -117,6 +139,7 @@ install() {
     [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
     [[ ! -e "$HELPER" ]] || die "$HELPER already exists without an installation marker; move it aside first."
   fi
+  if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
@@ -136,6 +159,7 @@ install() {
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
   printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
   hyprctl reload >/dev/null || die "Hyprland could not reload the managed Lua configuration."
+  INSTALL_ROLLBACK=0
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
     printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
