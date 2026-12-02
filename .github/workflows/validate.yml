@@ -32,6 +32,7 @@ jobs:
           import pathlib, tomllib
           manifest = tomllib.loads(pathlib.Path("noctalia/minimizewin/plugin.toml").read_text())
           assert manifest["id"] == "devastbit/minimizewin"
+          assert manifest["name"] == "Minimized Windows"
           assert manifest["plugin_api"] >= 24
           assert len(manifest.get("widget", [])) == 1
           assert len(manifest.get("launcher_provider", [])) == 1
