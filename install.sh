@@ -10,6 +10,7 @@ HYPR_MAIN="$HYPR_DIR/hyprland.lua"
 HYPR_MODULE="$HYPR_DIR/minimizewin"
 HYPR_MODULE_FILE="$HYPR_DIR/minimizewin.lua"
 HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
+HYPRBARS_BACKUP="$INSTALL_STATE/backup.minimizewin-hyprbars.lua"
 PLUGIN_DIR="$DATA_HOME/noctalia/plugins/minimizewin"
 NOCTALIA_CONFIG_ROOT="${NOCTALIA_CONFIG_HOME:-$CONFIG_HOME}"
 NOCTALIA_DIR="$NOCTALIA_CONFIG_ROOT/noctalia"
@@ -115,6 +116,7 @@ rollback_on_exit() {
     fi
     remove_hypr_import >/dev/null 2>&1 || true
     rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+    if [[ -f "$HYPRBARS_BACKUP" ]]; then mkdir -p "$HYPR_DIR"; mv -f -- "$HYPRBARS_BACKUP" "$HYPRBARS_MODULE"; fi
     rm -rf -- "$PLUGIN_DIR"
     noctalia msg config-reload >/dev/null 2>&1 || true
     restore_noctalia_settings >/dev/null 2>&1 || true
@@ -138,12 +140,15 @@ install() {
   else
     [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
     [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
-    [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
     [[ ! -e "$PLUGIN_DIR" ]] || die "$PLUGIN_DIR already exists; move it aside before installing."
     [[ ! -e "$HELPER" ]] || die "$HELPER already exists without an installation marker; move it aside first."
   fi
   if (( existing == 0 )); then INSTALL_ROLLBACK=1; fi
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
+  if (( existing == 0 )) && [[ -e "$HYPRBARS_MODULE" ]]; then
+    [[ ! -e "$HYPRBARS_BACKUP" ]] || die "A recovery backup already exists at $HYPRBARS_BACKUP; refusing to overwrite it."
+    mv -- "$HYPRBARS_MODULE" "$HYPRBARS_BACKUP"
+  fi
   save_noctalia_settings
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
   atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
@@ -188,6 +193,7 @@ uninstall() {
   fi
   remove_hypr_import
   rm -f -- "$HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+  if [[ -f "$HYPRBARS_BACKUP" ]]; then mv -f -- "$HYPRBARS_BACKUP" "$HYPRBARS_MODULE"; fi
   rm -rf -- "$PLUGIN_DIR"
   if command -v noctalia >/dev/null 2>&1; then
     noctalia msg config-reload >/dev/null 2>&1 || true
