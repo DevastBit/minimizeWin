@@ -6,7 +6,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Titlebar close, maximize/restore and minimize buttons.
 - Double-click titlebar to toggle maximize/restore.
 - Minimize windows to hidden `special:minimized`.
-- Track multiple windows and preserve original workspace, monitor, app identity, floating state and geometry metadata.
+- Track multiple windows across numbered and named workspaces, preserving original workspace, monitor, app identity, floating state and geometry metadata.
 - Restore latest, a selected window, or all minimized windows.
 - JSON state output and stale-record cleanup.
 - Noctalia taskbar widget with one clickable title chip per minimized window.
