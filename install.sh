@@ -59,7 +59,7 @@ restore_noctalia_settings() {
 
 install_hypr_import() {
   [[ -f "$HYPR_MAIN" ]] || die "Hyprland Lua config not found: $HYPR_MAIN"
-  python3 - "$HYPR_MAIN" "$HYPR_MODULE" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
+  python - "$HYPR_MAIN" "$HYPR_MODULE" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
 import os, pathlib, sys, tempfile
 main, module, begin, end = sys.argv[1:]
 path = pathlib.Path(main)
@@ -85,7 +85,7 @@ PY
 
 remove_hypr_import() {
   [[ -f "$HYPR_MAIN" ]] || return 0
-  python3 - "$HYPR_MAIN" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
+  python - "$HYPR_MAIN" "$BEGIN_MARKER" "$END_MARKER" <<'PY'
 import os, pathlib, sys, tempfile
 path = pathlib.Path(sys.argv[1]); begin, end = sys.argv[2:]
 lines = path.read_text().splitlines()
@@ -104,7 +104,7 @@ PY
 }
 
 install() {
-  need bash; need jq; need hyprctl; need python3; need noctalia
+  need bash; need jq; need hyprctl; need python; need noctalia
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running or its IPC is unavailable."
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
@@ -155,7 +155,7 @@ install() {
 }
 
 uninstall() {
-  need jq; need hyprctl; need noctalia; need python3
+  need jq; need hyprctl; need noctalia; need python
   noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running; start it before uninstalling so previous settings can be restored."
   hyprctl -j clients >/dev/null 2>&1 || die "Hyprland is not running; start the compositor before uninstalling."
   if [[ -x "$HELPER" ]]; then
