@@ -38,13 +38,15 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration. Remove a manually installed copy with `./install.sh uninstall-noctalia`.
 
 
-## Workspace-scoped Alt+Tab picker
+## Window switching
 
-The `/mw` provider lists normal and MinimizeWin windows saved from the active workspace only. Selecting a minimized floating entry restores its original workspace, monitor-relative position and size. Tiled windows are reinserted by the active Hyprland layout, which may choose a different tile slot. Put this at the very end of `~/.config/hypr/hyprland.lua`, after other config includes and keybind definitions. Unbinding first prevents an older Alt+Tab definition from competing with this one:
+For the Windows-style real-thumbnail Alt+Tab interface, use Noctalia's built-in window switcher rather than the plugin's text launcher provider. Configure its style as compact and bind Alt+Tab to:
 
-```lua
+~~~lua
 hl.unbind("ALT + TAB")
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /mw"))
-```
+hl.unbind("ALT + SHIFT + TAB")
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
+hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+~~~
 
-Select a result and press Enter. The helper's windows are kept in a special workspace, so Noctalia's native workspace-only switcher cannot include them.
+Hold Alt and tap Tab to cycle; release Alt to activate. The /mw provider remains available as a separate way to locate and restore one of MinimizeWin's parked windows. Since those windows live in special:minimized, the native current-workspace switcher does not list them. The main repository README documents the restore and restore-all shortcuts.
