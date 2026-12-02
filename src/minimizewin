@@ -25,7 +25,7 @@ minimize_address() {
       --argjson at "$(jq -c '.at // [0,0]' <<<"$window")" --argjson size "$(jq -c '.size // [0,0]' <<<"$window")" \
       '{address:$address,workspace_id:$workspace_id,workspace_name:$workspace_name,monitor:$monitor,title:$title,class:$class,floating:$floating,at:$at,size:$size,minimized_at:(now|todate)}' >"$tmp"
     mv -f "$tmp" "$file"
-    if ! hyprctl dispatch movetoworkspacesilent "$SPECIAL_WORKSPACE,address:$address"; then rm -f "$file"; printf 'Hyprland refused to move the window.\n' >&2; return 1; fi
+    if ! hyprctl dispatch "hl.dsp.window.move({ workspace = \"$SPECIAL_WORKSPACE\", window = \"address:$address\", follow = false })"; then rm -f "$file"; printf 'Hyprland refused to move the window.\n' >&2; return 1; fi
     printf 'Minimized: %s (%s)\n' "$address" "$(jq -r '.title' "$file")"
 }
 minimize_active() {
@@ -42,7 +42,7 @@ restore_one() {
     workspace="$(jq -r '.workspace_id // empty' "$file")"
     if [[ ! "$workspace" =~ ^-?[1-9][0-9]*$ ]]; then rm -f "$file"; printf 'Invalid saved workspace; cleared stale state.\n' >&2; return 1; fi
     if ! client_exists "$address"; then rm -f "$file"; printf 'Window %s no longer exists; cleared stale state.\n' "$address" >&2; return 1; fi
-    hyprctl dispatch movetoworkspace "$workspace,address:$address"
+    hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", window = \"address:$address\", follow = true })"
     rm -f "$file"
     printf 'Restored: %s (workspace %s)\n' "$address" "$workspace"
 }
