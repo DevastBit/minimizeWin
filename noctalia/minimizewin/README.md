@@ -5,28 +5,25 @@ Adds a Noctalia bar widget and launcher provider for the minimizeWin Hyprland he
 ## Requirements
 
 - Noctalia Shell v5+ (plugin API 9 or newer).
-- Hyprland and the official hyprbars plugin.
-- Installed helper at `~/.local/bin/minimizewin`.
+- Hyprland 0.57.x with Lua configuration.
+- Bash, jq, and Python 3.
+- Hyprbars is optional; it is needed only for titlebar buttons.
 
-## Install from this repository
+## Install
 
-From the repository root, install both parts and enable the plugin:
+Use the repository installer from the project root. It installs the helper, managed Hyprland bindings, Noctalia thumbnail-switcher settings, and this plugin:
 
-```bash
-./install.sh
-./install.sh install-noctalia
-noctalia msg plugins enable devastbit/minimizewin
-```
+~~~bash
+./install.sh install
+~~~
 
-Alternatively, register the repository's `noctalia` directory as a local plugin source:
+To remove the complete integration and restore the previous Noctalia preferences:
 
-```bash
-noctalia msg plugins source add minimizewin-dev path /absolute/path/to/minimizeWin/noctalia
-noctalia msg plugins enable devastbit/minimizewin
-```
+~~~bash
+./install.sh uninstall
+~~~
 
-Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
-
+After installation, add **Minimized Windows** to a Noctalia bar using the Add Widget picker.
 ## Use
 
 - Each minimized window appears as an individual compact title button in the bar.
@@ -35,7 +32,7 @@ Then add **Minimized Windows** to a bar using Noctalia's Add Widget picker.
 - Open the Noctalia launcher and type `/mw`.
 - Select a result to restore that exact window to its original workspace.
 
-The plugin invokes the helper through Noctalia's shell subprocess API; it does not change Hyprland configuration. Remove a manually installed copy with `./install.sh uninstall-noctalia`.
+The plugin invokes the helper through Noctalia's shell subprocess API. The root installer owns its local plugin directory and removes it during uninstall.
 
 
 ## Window switching
