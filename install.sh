@@ -155,6 +155,9 @@ install() {
 }
 
 uninstall() {
+  need jq; need hyprctl; need noctalia; need python3
+  noctalia msg status >/dev/null 2>&1 || die "Noctalia is not running; start it before uninstalling so previous settings can be restored."
+  hyprctl -j clients >/dev/null 2>&1 || die "Hyprland is not running; start the compositor before uninstalling."
   if [[ -x "$HELPER" ]]; then
     if "$HELPER" list --json 2>/dev/null | jq -e 'length > 0' >/dev/null; then
       "$HELPER" restore-all || die 'Could not restore every minimized window; aborting uninstall to avoid stranding windows.'
