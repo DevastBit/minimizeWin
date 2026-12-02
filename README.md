@@ -71,7 +71,7 @@ Run the same installer from the cloned repository:
 ./install.sh uninstall
 ~~~
 
-The uninstaller disables the Noctalia plugin, removes its local plugin directory and the managed Noctalia and Hyprland files, removes only its marked import block from `hyprland.lua`, and removes the installed helper. It first attempts to restore any windows still parked by MinimizeWin; if restoration fails, uninstall stops rather than leaving windows stranded. User-owned settings and unrelated lines in the main configuration are preserved.
+The uninstaller restores the previous effective values of every Noctalia window-switcher setting it changed, disables the plugin only if it was not already enabled before installation, removes its local plugin directory and managed configuration files, removes only its marked import block from `hyprland.lua`, and removes the installed helper. It first attempts to restore any windows still parked by MinimizeWin; if restoration fails, uninstall stops rather than leaving windows stranded. User-owned settings and unrelated lines in the main configuration are preserved.
 
 Re-running the installer updates files only when its installation marker exists. If a destination file exists without that marker, the installer stops instead of overwriting a user-owned file.
 ## Commands
