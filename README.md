@@ -12,7 +12,7 @@ Desktop-style window controls for **Hyprland + hyprbars + Noctalia**. This is an
 - Noctalia launcher provider: type `/mw` and select a minimized window to restore it.
 
 ## Requirements
-Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision, Bash, jq, GNU findutils, util-linux (`flock` recommended). Noctalia Shell v5+ is required only for its optional integration.
+Hyprland 0.57.x, official hyprbars built for the exact running Hyprland revision, Bash, jq, GNU findutils, util-linux (`flock` recommended). Noctalia Shell v5+ is required only for its optional integration. The plugin targets API level 9 (the minimum level required for function-valued UI callbacks).
 
 Hyprland plugins are ABI-sensitive. Install the plugin for your exact Hyprland build:
 ```bash
