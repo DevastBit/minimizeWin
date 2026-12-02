@@ -4,7 +4,7 @@ local busy = false
 local function refresh()
     if busy then return end
     busy = true
-    noctalia.runAsync({ helper, "list", "--json" }, function(result)
+    local started = noctalia.runAsync({ helper, "list", "--json" }, function(result)
         busy = false
         if result.exitCode ~= 0 then
             barWidget.setGlyph("alert-circle")
@@ -19,6 +19,7 @@ local function refresh()
         barWidget.setText("Minimized " .. tostring(count))
         barWidget.setTooltip(tostring(count) .. " minimized windows — click to restore latest")
     end)
+    if not started then busy = false end
 end
 function update()
     noctalia.setUpdateInterval(2500)
