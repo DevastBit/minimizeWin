@@ -131,6 +131,7 @@ install() {
     atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
     atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
     atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
+    rm -rf -- "$PLUGIN_DIR"
     mkdir -p "$PLUGIN_DIR"
     cp -a "$ROOT/noctalia/minimizewin/." "$PLUGIN_DIR/"
   fi
@@ -139,6 +140,7 @@ install() {
   apply_noctalia_settings
   noctalia msg plugins enable devastbit/minimizewin >/dev/null
   printf '%s\n' 'yes' > "$INSTALL_STATE/plugin-enabled"
+  hyprctl reload >/dev/null || die "Hyprland could not reload the managed Lua configuration."
   printf '%s\n' 'Noctalia plugin enabled from the local data directory.'
   if command -v hyprpm >/dev/null 2>&1; then
     printf '%s\n' 'Hyprbars is optional. The titlebar preset is installed and activates when a compatible Hyprbars plugin is loaded.'
@@ -166,7 +168,8 @@ uninstall() {
   fi
   rm -rf -- "$STATE_HOME/minimizewin"
   printf '%s\n' 'minimizeWin configuration and installed files removed. User-owned configuration files were left intact.'
-  printf '%s\n' 'Reload Hyprland with: hyprctl reload'
+  hyprctl reload >/dev/null 2>&1 || true
+  printf '%s\n' 'Hyprland configuration reloaded.'
 }
 
 case "${1:-install}" in
