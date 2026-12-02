@@ -15,4 +15,5 @@ entry = "widget.luau"
 id = "restore"
 entry = "launcher.luau"
 prefix = "mw"
+debounce_ms = 120
 glyph = "app-window"
