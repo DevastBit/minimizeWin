@@ -7,7 +7,8 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 HYPR_DIR="$CONFIG_HOME/hypr"
 HYPR_MAIN="$HYPR_DIR/hyprland.lua"
-HYPR_MODULE="$HYPR_DIR/minimizewin.lua"
+HYPR_MODULE="$HYPR_DIR/minimizewin"
+HYPR_MODULE_FILE="$HYPR_DIR/minimizewin.lua"
 HYPRBARS_MODULE="$HYPR_DIR/minimizewin-hyprbars.lua"
 NOCTALIA_DIR="$CONFIG_HOME/noctalia"
 NOCTALIA_CONFIG="$NOCTALIA_DIR/minimizewin.toml"
@@ -72,12 +73,12 @@ install() {
   need bash; need jq; need hyprctl; need python3
   [[ -f "$ROOT/src/minimizewin" ]] || die 'Run this installer from the cloned repository.'
   [[ -f "$HYPR_MAIN" ]] || die "Expected Hyprland Lua config at $HYPR_MAIN"
-  [[ ! -e "$HYPR_MODULE" ]] || die "$HYPR_MODULE already exists; move it aside before installing."
+  [[ ! -e "$HYPR_MODULE_FILE" ]] || die "$HYPR_MODULE_FILE already exists; move it aside before installing."
   [[ ! -e "$NOCTALIA_CONFIG" ]] || die "$NOCTALIA_CONFIG already exists; move it aside before installing."
   [[ ! -e "$HYPRBARS_MODULE" ]] || die "$HYPRBARS_MODULE already exists; move it aside before installing."
   mkdir -p "$INSTALL_STATE" "$HOME/.local/bin" "$HYPR_DIR" "$NOCTALIA_DIR"
   atomic_copy "$ROOT/src/minimizewin" "$HELPER" 0755
-  atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE" 0644
+  atomic_copy "$ROOT/config/minimizewin.lua" "$HYPR_MODULE_FILE" 0644
   atomic_copy "$ROOT/config/hyprbars.lua" "$HYPRBARS_MODULE" 0644
   atomic_copy "$ROOT/config/minimizewin.toml" "$NOCTALIA_CONFIG" 0644
   install_hypr_import
@@ -117,7 +118,7 @@ uninstall() {
     noctalia msg config-reload >/dev/null 2>&1 || true
   fi
   remove_hypr_import
-  rm -f -- "$HYPR_MODULE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
+  $rm -f -- "HYPR_MODULE_FILE" "$HYPRBARS_MODULE" "$NOCTALIA_CONFIG" "$HELPER"
   rm -rf -- "$PLUGIN_DIR"
   rm -rf -- "$INSTALL_STATE"
   rmdir --ignore-fail-on-non-empty "$(dirname "$INSTALL_STATE")" 2>/dev/null || true
