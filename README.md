@@ -30,12 +30,28 @@ noctalia msg plugins enable devastbit/minimizewin
 ```
 The first command installs `~/.local/bin/minimizewin`. The second installs the Noctalia plugin under `$XDG_DATA_HOME/noctalia/plugins/minimizewin` (default: `~/.local/share/noctalia/plugins/minimizewin`); the third enables it. Then add **Minimized Windows** from Noctalia's Add Widget picker.
 
-Load `config/hyprbars.lua` (dark preset) or `config/hyprbars-light.lua` (light preset) after the Hyprland Lua API and hyprbars plugin are available. Use one preset at a time. Both provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
+After installing hyprbars, load exactly one preset from your `~/.config/hypr/hyprland.lua` using Lua `require()` (Hyprland 0.55+ uses Lua configuration):
+
+```lua
+-- Choose ONE preset; use the absolute path to your cloned repository.
+require("/absolute/path/to/minimizeWin/config/hyprbars")
+-- Or instead:
+-- require("/absolute/path/to/minimizeWin/config/hyprbars-light")
+```
+
+Keep the repository at that path, or update the `require()` path if you move it. Both presets provide close/maximize/minimize controls, hover icons and double-click maximize. Maximize uses Hyprland's documented `maximized` mode, not exclusive fullscreen.
 
 ## Keybinds
-```ini
-bind = SUPER SHIFT, M, exec, $HOME/.local/bin/minimizewin restore
-bind = SUPER SHIFT CTRL, M, exec, $HOME/.local/bin/minimizewin restore-all
+Add these bindings to `~/.config/hypr/hyprland.lua`:
+
+```lua
+hl.bind("SUPER + SHIFT + M", function()
+    hl.exec_cmd("~/.local/bin/minimizewin restore")
+end)
+
+hl.bind("SUPER + SHIFT + CTRL + M", function()
+    hl.exec_cmd("~/.local/bin/minimizewin restore-all")
+end)
 ```
 
 ## Commands
