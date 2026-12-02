@@ -86,13 +86,45 @@ list_minimized() {
       if [[ -n "$address" ]] && client_exists_in "$clients" "$address"; then jq -r '"\(.address) | \(.class) | \(.title) | workspace \(.workspace_name)"' "$file"; else rm -f "$file"; fi
     done
 }
-usage() { printf 'Usage: minimizewin {minimize-active|minimize ADDRESS|restore [ADDRESS]|restore-all|list [--json]}\n'; }
+switcher_list() {
+    local workspace_id clients entries='[]' file address
+    workspace_id="$(hyprctl -j activeworkspace | jq -r '.id')"
+    clients="$(hyprctl -j clients)"
+    entries="$(jq --argjson ws "$workspace_id" '[.[] | select(.workspace.id == $ws and ((.workspace.name // "") | startswith("special:") | not)) | {address,title,class,workspace_id:$ws,minimized:false}]' <<<"$clients")"
+    shopt -s nullglob
+    local files=("$STATE_DIR"/*.json)
+    for file in "${files[@]}"; do
+        address="$(jq -r '.address // empty' "$file")"
+        if [[ -n "$address" ]] && jq -e --arg a "$address" 'any(.[]; .address == $a)' <<<"$clients" >/dev/null; then
+            if jq -e --argjson ws "$workspace_id" '.workspace_id == $ws' "$file" >/dev/null; then
+                entries="$(jq --slurpfile item "$file" --argjson ws "$workspace_id" '. + [$item[0] | {address,title,class,workspace_id:$ws,minimized:true}]' <<<"$entries")"
+            fi
+        else
+            rm -f "$file"
+        fi
+    done
+    jq -c 'unique_by(.address) | sort_by(.minimized, (.title // "" | ascii_downcase))' <<<"$entries"
+}
+focus_address() {
+    local address="$1" file
+    [[ "$address" =~ ^0x[[:xdigit:]]+$ ]] || { printf 'Invalid Hyprland window address: %s\n' "$address" >&2; return 2; }
+    file="$(state_path "$address")"
+    if [[ -f "$file" ]]; then
+        restore_one "$address"
+    else
+        client_exists "$address" || { printf 'Window %s no longer exists.\n' "$address" >&2; return 1; }
+        hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+    fi
+}
+usage() { printf 'Usage: minimizewin {minimize-active|minimize ADDRESS|restore [ADDRESS]|restore-all|list [--json]|switcher-list --json|focus ADDRESS}\n'; }
 case "${1:-}" in
   minimize-active) minimize_active ;;
   minimize) [[ -n "${2:-}" ]] || { usage >&2; exit 2; }; with_lock; minimize_address "$2" ;;
   restore) if [[ -n "${2:-}" ]]; then with_lock; restore_one "$2"; else restore_latest; fi ;;
   restore-all) restore_all ;;
   list) list_minimized "${2:-}" ;;
+  switcher-list) [[ "${2:-}" == "--json" ]] || { usage >&2; exit 2; }; switcher_list ;;
+  focus) [[ -n "${2:-}" ]] || { usage >&2; exit 2; }; with_lock; focus_address "$2" ;;
   -h|--help|help|"") usage ;;
   *) usage >&2; exit 2 ;;
 esac
