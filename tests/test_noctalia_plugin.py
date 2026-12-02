@@ -10,7 +10,7 @@ panel = (root / "noctalia/minimizewin/panel.luau").read_text()
 
 assert manifest["id"] == "devastbit/minimizewin"
 assert manifest["name"] == "Minimized Windows"
-assert manifest["version"] == "1.2.0"
+assert manifest["version"] == "1.2.2"
 assert manifest["plugin_api"] == 13
 assert "jq" in manifest["dependencies"]
 assert "grim" not in manifest["dependencies"]
@@ -28,8 +28,9 @@ for source in (widget, launcher, panel):
     assert "helperCommand(" in source, "helper commands must be shell-quoted"
     assert "noctalia.json.decode" in source
 
-assert 'noctalia.togglePanel("devastbit/minimizewin:switcher")' in widget
-assert "noctalia msg panel-toggle" not in widget
+assert 'noctalia.runAsync("noctalia msg panel-open devastbit/minimizewin:switcher"' in widget
+assert "noctalia.togglePanel(" not in widget, "togglePanel requires a newer plugin API"
+assert "noctalia msg panel-open devastbit/minimizewin:switcher" in (root / "config/minimizewin.lua").read_text()
 assert "ui.image" in panel
 assert "function onKey(chord, pressed)" in panel
 assert "restoreAll()" in panel
